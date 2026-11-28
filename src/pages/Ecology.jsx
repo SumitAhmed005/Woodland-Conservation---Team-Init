@@ -14,7 +14,7 @@ import { IoClose, IoWarningOutline } from "react-icons/io5";
 import ecologyData from '../data/ecologydata.json';
 import Footer from "../layout/Footer";
 import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
-
+import ImageAudioButton from "../components/ImageAudioButton";
 // ============================================================================
 // Image Loading & Processing
 // ============================================================================
@@ -450,6 +450,7 @@ const Ecology = () => {
               onClick={() => setSelectedItem(item)}
             >
               <div className="relative h-64 overflow-hidden">
+                <div className="absolute bottom-3 right-3 z-20"><ImageAudioButton id={item.id} /></div>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
                 {imagePath ? (
                   <>
                     <img
@@ -530,6 +531,7 @@ const Ecology = () => {
                     </button>
 
                     <div className="relative mb-4 h-56 w-full overflow-hidden rounded-2xl">
+                      <div className="absolute bottom-3 right-3 z-20"><ImageAudioButton id={selectedItem.id} /></div>
                       {selectedImage ? (
                         <>
                           <img

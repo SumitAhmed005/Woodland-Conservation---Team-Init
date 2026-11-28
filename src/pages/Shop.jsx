@@ -17,6 +17,7 @@ import appleTreesImage from "../assets/Shop/Appletrees.jpg";
 import pinCherryImage from "../assets/Shop/Pin Cherry.jpg";
 import jamsImage from "../assets/Shop/Jams.jpg";
 import wildPearTreeImage from "../assets/Shop/wild pear tree.jpg";
+import ImageAudioButton from "../components/ImageAudioButton";
 
 // ============================================================================
 // Constants & Configuration
@@ -37,6 +38,7 @@ const shopItems = [
       "Experience the joy of picking fresh wild apples from our conservation area. Discover the natural flavors of locally grown wild fruit in their natural habitat.",
     price: "$15 per basket",
     season: "Available September - October",
+    audioId: "flora-appletrees",
   },
   {
     id: "berry-picking",
@@ -47,6 +49,7 @@ const shopItems = [
       "Pick your own fresh wild berries from our conservation area. Choose from wild blueberries, raspberries, and other native berries. Perfect for families and nature lovers.",
     price: "$12 per container",
     season: "Available July - August",
+    audioId: "flora-pinecherry",
   },
   {
     id: "pear-picking",
@@ -57,6 +60,7 @@ const shopItems = [
       "Experience the delight of picking fresh wild pears from our conservation area. Enjoy the unique flavor of naturally grown wild pears in their natural setting.",
     price: "$15 per basket",
     season: "Available August - September",
+    audioId: "flora-wildpear",
   },
   {
     id: "homemade-jam",
@@ -67,6 +71,7 @@ const shopItems = [
       "Handcrafted jams made from the fruits picked in our conservation area. Made with care using traditional recipes and natural ingredients.",
     price: "$8 per jar",
     season: "Available year-round",
+    audioId: "shop-jam",
   },
 ];
 
@@ -280,6 +285,11 @@ export default function Shop() {
                 alt={item.title}
                 className="w-full h-full object-cover"
               />
+              {item.audioId && (
+                <div className="absolute bottom-3 right-3 z-20">
+                  <ImageAudioButton id={item.audioId} />
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">

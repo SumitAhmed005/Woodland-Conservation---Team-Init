@@ -19,6 +19,7 @@ import {
 import { IoClose, IoWarningOutline } from "react-icons/io5";
 import Footer from "../layout/Footer";
 import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
+import ImageAudioButton from "../components/ImageAudioButton";
 
 // ============================================================================
 // Constants
@@ -190,6 +191,7 @@ export default function NaturalBurial() {
         "Natural burial does not use harmful chemicals. Wood, cloth, and other soft materials are used instead of metal and plastic. The body and the coffin slowly go back into the soil. This feeds the ground in a safe way. Plants, trees, and tiny life in the earth can grow strong here.",
       extraNote:
         "This is about caring for the land, not only for today, but for many years after.",
+      audioId: "burial-helpingnature",
     },
     {
       title: "The Forest in St. Margaret's Bay",
@@ -199,6 +201,7 @@ export default function NaturalBurial() {
         "This woodland near St. Margaret's Bay has tall trees, moss, and quiet trails. The natural burial area is part of this place, not separate from it. When people are laid to rest here, the forest is not damaged. Instead, the trees and plants are protected.",
       extraNote:
         "The site is meant to stay wild, not turn into roads and stone walls.",
+      audioId: "burial-forest",
     },
     {
       title: "A Peaceful Resting Place",
@@ -208,6 +211,7 @@ export default function NaturalBurial() {
         "Some people want a resting place that feels warm, soft, and close to nature. Natural burial does not feel like cement and metal. It feels like sunlight through trees, like wind in the leaves, like being part of the land again.",
       extraNote:
         "It is quiet. It is respectful. It is kind to the Earth and kind to people.",
+      audioId: "burial-restingplace",
     },
   ];
 
@@ -307,6 +311,9 @@ export default function NaturalBurial() {
                     encodeURIComponent(card.title);
                 }}
               />
+              <div className="absolute bottom-3 right-3 z-20">
+                <ImageAudioButton id={card.audioId} />
+              </div>
             </div>
 
             <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/50 bg-white/70 shadow-inner shadow-slate-900/10 dark:border-slate-600/60 dark:bg-slate-900/60">

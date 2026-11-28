@@ -15,6 +15,8 @@ import { BsArrowRightCircle, BsArrowUpRight } from "react-icons/bs";
 import { IoClose, IoWarningOutline } from "react-icons/io5";
 import Footer from "../layout/Footer";
 import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
+import ImageAudioButton from "../components/ImageAudioButton";
+
 
 // ============================================================================
 // Constants & Configuration
@@ -306,6 +308,11 @@ const Homepage = () => {
         <div className="flex items-center gap-4 md:flex-col">
           <figure className="mt-4 w-full overflow-hidden rounded-2xl border border-white/40 shadow-inner shadow-slate-900/10 dark:border-slate-700/60 md:mt-0 md:w-60 lg:w-72">
             <img src={bannerImage} alt="Trail canopy" className="h-full w-full object-cover" />
+              <div className="relative">
+              <div className="absolute bottom-3 right-3 z-20">
+              <ImageAudioButton id="home-banner" />
+              </div>
+              </div>
           </figure>
         </div>
       </header>

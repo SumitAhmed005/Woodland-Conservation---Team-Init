@@ -18,6 +18,7 @@ import historicWellImage from "../assets/about/historicwell.jpg";
 import donationImage from "../assets/about/BrineGravestone.jpg";
 import churchSketchImage from "../assets/about/stpaulchurchskech old.png";
 import ecologyImage from "../assets/about/neighbour.JPG";
+import ImageAudioButton from "../components/ImageAudioButton";
 import {
   FaTree,
   FaWater,
@@ -107,36 +108,42 @@ const photoStories = [
     title: "Trailhead Warm-Up",
     caption:
       "Start with gentle stretches at the exercise bar designed for all ages to loosen up before the kilometre loop.",
+    audioId: "about-exercise",
   },
   {
     image: labyrinthImage,
     title: "Labyrinth of Quiet Steps",
     caption:
       "Walk the spiral path slowly, pause at the centre, and let the breeze carry the sounds of the woods around you.",
+    audioId: "about-labyrinth",
   },
   {
     image: telephoneImage,
     title: "Listening Telephone",
     caption:
       "Take a moment at the woodland telephone to share a gentle message with loved ones who are remembered among the trees.",
+    audioId: "about-telephone",
   },
   {
     image: farmhouseImage,
     title: "Farmhouse Foundations",
     caption:
       "Imagine life in the clearing where the original farmhouse stood and learn about daily chores from 100 years ago.",
+    audioId: "about-farmhouse",
   },
   {
     image: historicWellImage,
     title: "Historic Wells",
     caption:
       "Stone wells that once provided fresh water now sit among fern-lined clearings with stories about the families who drew from them.",
+    audioId: "about-historicwell",
   },
   {
     image: ecologyImage,
     title: "Meet the Woodland Neighbours",
     caption:
       "Discover mossy logs, lichens, and the wildlife who depend on this forest—then continue learning in our ecology guide.",
+    audioId: "about-neighbour",
   },
 ];
 
@@ -398,11 +405,16 @@ export default function About() {
         </div>
         <div className="flex items-center gap-4 lg:flex-col">
           <figure className="mt-6 w-full overflow-hidden rounded-3xl border border-white/40 shadow-inner shadow-slate-900/10 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 dark:border-slate-700/60 sm:mx-auto md:mt-8 lg:mt-0 lg:w-[28rem] xl:w-[32rem]">
+            <div className="relative">
             <img
               src={churchSketchImage}
               alt="Historic sketch of St. Paul's Anglican Church"
               className="h-full w-full object-cover"
-            />
+            /> 
+            <div className="absolute bottom-3 right-3 z-20">
+              <ImageAudioButton id="about-churchsketch" />
+              </div>
+            </div>
           </figure>
         </div>
       </section>
@@ -499,11 +511,16 @@ export default function About() {
           </div>
         </div>
         <figure className="overflow-hidden rounded-2xl border border-white/40 shadow-inner shadow-slate-900/10 dark:border-slate-700/60">
+          <div className="relative">
           <img
             src={donationImage}
             alt="Historic stones marking the conservation donation"
             className="h-full w-full object-cover"
           />
+          <div className="absolute bottom-3 right-3 z-20">
+              <ImageAudioButton id="about-donation" /> 
+           </div>
+           </div>
         </figure>
       </section>
 
@@ -543,16 +560,23 @@ export default function About() {
           clubs, or family outings.
         </p>
         <div className="grid gap-4 md:grid-cols-2">
-          {photoStories.map(({ image, title, caption }) => (
+          {photoStories.map(({ image, title, caption, audioId }) => (
             <figure
               key={title}
               className="overflow-hidden rounded-2xl border border-white/40 bg-white/60 shadow-inner shadow-slate-900/10 transition hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10 dark:border-slate-700/60 dark:bg-slate-900/55"
             >
+              <div className="relative">
               <img
                 src={image}
                 alt={title}
                 className="h-56 w-full object-cover sm:h-64"
               />
+               {/*Audio buttons*/}
+               <div className="absolute bottom-3 right-3 z-20">
+               <ImageAudioButton id={audioId} />
+               </div>  
+              </div>
+                
               <figcaption className="space-y-3 px-5 py-4">
                 <div>
                   <h3 className="text-lg font-semibold">{title}</h3>
@@ -560,6 +584,7 @@ export default function About() {
                     {caption}
                   </p>
                 </div>
+                
                 <div className="flex flex-wrap gap-3">
                   {[
                     "Trailhead Warm-Up",
@@ -613,11 +638,16 @@ export default function About() {
 
       <section className={`${glassPanel} grid gap-6 md:grid-cols-2`}>
         <figure className="order-last overflow-hidden rounded-2xl border border-white/40 shadow-inner shadow-slate-900/10 dark:border-slate-700/60 md:order-first">
-          <img
+          <div className="relative">
+            <img
             src={lakeshoreImage}
             alt="Brine Lake lookout at the end of the woodland trail"
             className="h-full w-full object-cover"
           />
+          <div className="absolute bottom-3 right-3 z-20">
+         <ImageAudioButton id="about-lakeshore" />
+         </div>
+         </div>
         </figure>
         <div className="space-y-4">
           <h2 className="text-2xl font-semibold">How we keep the promise</h2>

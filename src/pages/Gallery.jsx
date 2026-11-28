@@ -30,6 +30,7 @@ import image6 from '../assets/download-9.jpg';
 import image7 from '../assets/download-10.jpg';
 import image8 from '../assets/download-11.jpg';
 import image9 from '../assets/images-1.jpg';
+import ImageAudioButton from "../components/ImageAudioButton";
 
 // ============================================================================
 // Gallery Component
@@ -275,6 +276,10 @@ const Gallery = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
                 <p className="text-white text-lg font-semibold">{img.name}</p>
               </div>
+              {/*Audio buttons*/}
+              <div className="absolute bottom-3 right-3 z-20">
+                <ImageAudioButton id={`gallery-${index +1}`} />
+              </div>  
             </div>
           ))}
         </div>
