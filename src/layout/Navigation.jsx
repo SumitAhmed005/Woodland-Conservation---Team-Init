@@ -98,7 +98,7 @@ const Navigation = ({ toggleDarkMode, dark }) => {
   
   // Reusable link styling for consistent navigation appearance
   const linkBase =
-    "py-2 px-4 rounded-xl transition-colors duration-300 text-sm lg:text-base font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/40 hover:text-emerald-700 dark:hover:text-emerald-300";
+    "whitespace-nowrap py-2 px-3 rounded-xl transition-colors duration-300 text-sm lg:text-base font-semibold text-slate-800 dark:text-slate-100 hover:bg-white/40 hover:text-emerald-700 dark:hover:text-emerald-300";
 
   return (
     <>
@@ -124,7 +124,7 @@ const Navigation = ({ toggleDarkMode, dark }) => {
               </div>
             </div>
 
-            <div className="order-3 hidden w-full items-center justify-center gap-1 md:order-2 md:flex md:flex-1 md:w-auto md:gap-2">
+            <div className="order-3 hidden w-full flex-wrap items-center justify-center gap-1 md:flex lg:gap-2">
               <Link to="/" className={linkBase}>
                 Home
               </Link>
@@ -151,11 +151,13 @@ const Navigation = ({ toggleDarkMode, dark }) => {
               </Link>
             </div>
 
-            <div className="order-2 flex items-center gap-2 sm:gap-3 md:order-3">
+            <div className="order-2 flex items-center gap-2 sm:gap-3">
               <button
                 onClick={toggleDarkMode}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/70 text-xl text-amber-500 shadow-md shadow-slate-900/10 backdrop-blur-xl transition hover:bg-white/90 dark:border-slate-600/60 dark:bg-slate-800/70 sm:h-12 sm:w-12 sm:text-2xl"
-                aria-label="Toggle dark mode"
+                aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+                aria-pressed={dark}
+                title={dark ? "Switch to light mode" : "Switch to dark mode"}
               >
                 {dark ? <IoSunny /> : <IoMoon />}
               </button>

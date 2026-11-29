@@ -63,7 +63,7 @@ const userLocationIcon = L.divIcon({
 // Default icon configuration for POIs without specific type
 const DEFAULT_ICON_CONFIG = {
   image: forestIcon,
-  color: "#ef4444",
+  color: "#8b5e34", // brown (client rule: no red)
 };
 
 // Icon configurations mapped to POI types
@@ -71,7 +71,7 @@ const DEFAULT_ICON_CONFIG = {
 const ICON_CONFIGS = {
   trailhead: {
     image: hikingIcon,
-    color: "#10b981",
+    color: "#1f4e79", // navy (client rule: no green)
   },
   farmhouse: {
     image: farmIcon,
@@ -87,7 +87,7 @@ const ICON_CONFIGS = {
   },
   "yellow-birch": {
     image: birchIcon,
-    color: "#84cc16",
+    color: "#ca8a04", // birch yellow (client rule: no green)
   },
   exercise: {
     image: hikingIcon,
@@ -99,7 +99,7 @@ const ICON_CONFIGS = {
   },
   labyrinth: {
     image: forestIcon,
-    color: "#14b8a6",
+    color: "#6366f1", // indigo (client rule: no green)
   },
 };
 
@@ -119,8 +119,8 @@ const NAV_LAYOUT_OFFSET_PX = 160;
 // Styling for different conservation areas on map
 const AREA_STYLES = {
   rewildingArea: {
-    stroke: "#15803d",
-    fill: "rgba(74, 222, 128, 0.28)",
+    stroke: "#7c5a3a", // brown (client rule: no green)
+    fill: "rgba(160, 120, 80, 0.28)",
     label: "Rewilding Area",
   },
   yellowBirchArea: {
@@ -171,7 +171,7 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.err) {
       return (
-        <div style={{ padding: 16, color: "#b91c1c", background: "#fef2f2" }}>
+        <div style={{ padding: 16, color: "#1d324c", background: "#f0f5fa" }}>
           <strong>Map error:</strong> {String(this.state.err?.message || this.state.err)}
         </div>
       );
@@ -356,8 +356,8 @@ export default function Sitemap() {
         AREA_STYLES[key]?.label ||
         key.replace(/([A-Z])/g, " $1").replace(/^./, (str) => str.toUpperCase()),
       style: AREA_STYLES[key] || {
-        stroke: "#15803d",
-        fill: "rgba(34,197,94,0.15)",
+        stroke: "#7c5a3a", // brown (client rule: no green)
+        fill: "rgba(160, 120, 80, 0.15)",
       },
       coords: sanitizePolygonCoords(coords),
     })).filter((a) => a.coords.length > 0);
@@ -594,13 +594,13 @@ export default function Sitemap() {
     border: "1px solid rgba(255,255,255,0.5)",
     boxShadow: "0 12px 28px rgba(15,23,42,0.2)",
     backdropFilter: "blur(18px)",
-    fontWeight: 600,
-    fontSize: "0.75rem",
+    fontWeight: 400,
+    fontSize: "0.875rem",
     letterSpacing: "0.02em",
   };
   const overlayDangerButtonStyle = {
     ...overlayButtonStyle,
-    background: "rgba(220,38,38,0.9)",
+    background: "rgba(51,93,140,0.95)", // accent blue (client rule: no red)
     border: "1px solid rgba(255,255,255,0.6)",
     color: "#ffffff",
   };
@@ -841,7 +841,7 @@ export default function Sitemap() {
             >
               <Popup>
                 <div style={{ minWidth: '150px' }}>
-                  <div style={{ fontWeight: 600, marginBottom: '8px', fontSize: '14px' }}>
+                  <div style={{ fontWeight: 400, marginBottom: '8px', fontSize: '15px' }}>
                     {p.name}
                   </div>
                   {p.clickText && (
@@ -913,7 +913,7 @@ export default function Sitemap() {
                   <button
                     onClick={handlePlayPoiAudio}
                     style={{
-                      background: "#059669",
+                      background: "#335d8c", // accent blue, same as every button
                       color: "#fff",
                       padding: "6px 12px",
                       borderRadius: 6,
@@ -925,7 +925,7 @@ export default function Sitemap() {
                   <button
                     onClick={handleStopAudio}
                     style={{
-                      background: "#e11d48",
+                      background: "#335d8c", // accent blue, same as every button
                       color: "#fff",
                       padding: "6px 12px",
                       borderRadius: 6,
@@ -963,7 +963,7 @@ export default function Sitemap() {
             >
               <div
                 style={{
-                  fontWeight: 700,
+                  fontWeight: 400,
                   marginBottom: 8,
                   fontSize: 14,
                   color: legendTheme.headerColor,
@@ -1028,7 +1028,7 @@ export default function Sitemap() {
             >
               <div
                 style={{
-                  fontWeight: 700,
+                  fontWeight: 400,
                   marginBottom: 8,
                   fontSize: 14,
                   color: legendTheme.headerColor,
