@@ -3,19 +3,19 @@
  * File: Ecology.jsx
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected all text to translations (species names, categories, labels)
+ * Modified by: Jazrel Bueno (Team Init) 2026 Fall - Integrated prerecorded narration
  * Description: Ecology page displaying categorized species (flora, fauna, fungi)
- * with dynamic image loading, filtering, and modal detail views. Includes Azure
- * text-to-speech for accessibility.
+ * with dynamic image loading, filtering, and modal detail views. Includes prerecorded
+ * audio narration for accessibility.
  * ================================================================================
  */
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { IoClose, IoWarningOutline } from "react-icons/io5";
 import ecologyData from '../data/ecologydata.json';
 import Footer from "../layout/Footer";
 import { useLanguage } from "../locales/LanguageContext";
-import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
+import NarrationButton from "../components/NarrationButton";
 
 // ============================================================================
 // Image Loading & Processing
@@ -151,12 +151,6 @@ const Ecology = () => {
   // Store scroll position before opening modal to restore after close
   const scrollPositionRef = useRef(0);
 
-  // Text-to-speech state and refs
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [alertMessage, setAlertMessage] = useState(null);
-  const synthesizerRef = useRef(null);
-  const playerRef = useRef(null);
-
   // ============================================================================
   // Computed Values (Memoized)
   // ============================================================================
@@ -226,125 +220,9 @@ const Ecology = () => {
     }
   }, [selectedItem]); // Re-run when modal opens/closes
 
-  /**
-   * Initialize Azure Speech SDK for header narration
-   * Only initializes if API keys are present
-   */
-  useEffect(() => {
-    try {
-      const speechKey = import.meta.env.VITE_AZURE_SPEECH_KEY;
-      const speechRegion = import.meta.env.VITE_AZURE_REGION;
-
-      if (!speechKey || !speechRegion) {
-        return;
-      }
-
-      const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(
-        speechKey,
-        speechRegion
-      );
-      speechConfig.speechSynthesisVoiceName = "en-US-JennyNeural";
-
-      const player = new SpeechSDK.SpeakerAudioDestination();
-      const audioConfig = SpeechSDK.AudioConfig.fromSpeakerOutput(player);
-
-      const synthesizer = new SpeechSDK.SpeechSynthesizer(
-        speechConfig,
-        audioConfig
-      );
-
-      synthesizerRef.current = synthesizer;
-      playerRef.current = player;
-    } catch (error) {
-      console.error("Failed to initialize Azure Speech:", error);
-    }
-
-    return () => {
-      if (synthesizerRef.current) synthesizerRef.current.close();
-      synthesizerRef.current = null;
-      playerRef.current = null;
-    };
-  }, []); // Initialize once on mount
-
   // ============================================================================
   // Event Handlers
   // ============================================================================
-
-  /**
-   * Play header audio narration with error handling
-   * Displays alert if API keys are missing or initialization failed
-   */
-  const playHeaderAudio = () => {
-    try {
-      const speechKey = import.meta.env.VITE_AZURE_SPEECH_KEY;
-      const speechRegion = import.meta.env.VITE_AZURE_REGION;
-
-      // ============================================================================
-      // TODO: REMOVE THIS SECTION ONCE API KEYS ARE CONFIGURED
-      // This alert check can be removed after VITE_AZURE_SPEECH_KEY and VITE_AZURE_REGION
-      // are properly set in environment variables (Netlify/Azure dashboard or .env file)
-      // ============================================================================
-      // Check if keys are missing or contain placeholder values
-      const hasPlaceholderKeys = !speechKey || !speechRegion ||
-        speechKey.toLowerCase().includes('keyhere') ||
-        speechKey.toLowerCase().includes('your_azure') ||
-        speechRegion.toLowerCase().includes('regionhere') ||
-        speechRegion.toLowerCase().includes('your_azure');
-
-      if (hasPlaceholderKeys) {
-        setAlertMessage(t("audio.keysMissing"));
-        setTimeout(() => setAlertMessage(null), 10000);
-        return;
-      }
-      // ============================================================================
-      // END OF SECTION TO REMOVE ONCE API KEYS ARE CONFIGURED
-      // ============================================================================
-
-      const synthesizer = synthesizerRef.current;
-      const player = playerRef.current;
-      if (!synthesizer) {
-        setAlertMessage(t("audio.notInitialized"));
-        setTimeout(() => setAlertMessage(null), 8000);
-        return;
-      }
-
-      const text =
-        "Species you may encounter. " +
-        "Explore the flora, fauna, and fungi of Saint Margaret's Bay. " +
-        "Use the filter below to focus on a category, then open a card to view the reference photo.";
-
-      if (player) {
-        player.resume();
-      }
-
-      setIsSpeaking(true);
-      synthesizer.speakTextAsync(
-        text,
-        () => setIsSpeaking(false),
-        (err) => {
-          console.error("Speech error:", err);
-          // Show alert immediately when WebSocket/API error occurs
-          setAlertMessage(t("audio.playFailed"));
-          setTimeout(() => setAlertMessage(null), 10000);
-          setIsSpeaking(false);
-        }
-      );
-    } catch (error) {
-      console.error("Error playing audio:", error);
-      setAlertMessage(t("audio.genericError"));
-      setTimeout(() => setAlertMessage(null), 8000);
-    }
-  };
-
-  const stopHeaderAudio = () => {
-    const player = playerRef.current;
-
-    if (player) {
-      player.pause();
-    }
-
-    setIsSpeaking(false);
-  };
 
   /**
    * Close species detail modal
@@ -369,42 +247,9 @@ const Ecology = () => {
             {t("ecology.intro")}
           </p>
 
-          {/* Alert message - shows when API keys are missing or invalid */}
-          {alertMessage && (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border-2 border-amber-500/70 bg-amber-50/95 p-4 text-sm text-amber-900 shadow-lg dark:border-amber-400/70 dark:bg-amber-900/95 dark:text-amber-100 z-50">
-              <IoWarningOutline className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
-              <div className="flex-1">
-                <p className="font-semibold text-base">{t("audio.keysRequiredTitle")}</p>
-                <p className="mt-1.5 text-sm">{alertMessage}</p>
-                <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{t("audio.configureHint")}</p>
-              </div>
-              <button
-                onClick={() => setAlertMessage(null)}
-                className="flex-shrink-0 text-amber-700 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-100 transition-colors"
-                aria-label={t("audio.dismiss")}
-              >
-                <IoClose className="h-5 w-5" />
-              </button>
-            </div>
-          )}
-
           <div className="space-y-2 mt-4">
             <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={playHeaderAudio}
-                className="px-4 py-2 rounded-full bg-emerald-600 text-white text-sm font-medium shadow hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-              >
-                {t("audio.play")}
-              </button>
-
-              <button
-                type="button"
-                onClick={stopHeaderAudio}
-                className="px-4 py-2 rounded-full bg-red-600 text-white text-sm font-medium shadow hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-              >
-                {t("audio.stop")}
-              </button>
+              <NarrationButton filename="ecology-intro.mp3" />
             </div>
           </div>
         </div>
@@ -573,6 +418,10 @@ const Ecology = () => {
                         {t("ecology.category")}
                       </h3>
                       <p>{categoryName(selectedItem.categoryKey)}</p>
+
+                      <div className="mt-3">
+                        <NarrationButton filename={`ecology-${selectedItem.id}.mp3`} />
+                      </div>
                     </div>
 
                     {relatedSpecies.length > 0 ? (
@@ -585,12 +434,18 @@ const Ecology = () => {
                             <li key={name}>{speciesName(name)}</li>
                           ))}
                         </ul>
+
+                        <div className="mt-3">
+                          <NarrationButton filename={`ecology-related-${selectedItem.id}.mp3`} />
+                        </div>
                       </div>
                     ) : null}
 
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {t("ecology.fieldNotes")}
                     </p>
+
+                    <NarrationButton filename="ecology-field-notes.mp3" />
                   </div>
                 </div>
               </div>
@@ -606,6 +461,10 @@ const Ecology = () => {
           <p className="text-xs text-slate-600 dark:text-slate-400">
             <strong className="text-slate-700 dark:text-slate-300">{t("ecology.sourceLabel")}</strong> Natural History of the French Village Conservation Woodland. A Report to the French Village Conservation Woodland Committee by David Patriquin, Jess Lewis, Livy Fraser, Liam Holwell, Rohan Kariyawansa. Nov. 2021
           </p>
+
+          <div className="mt-3">
+            <NarrationButton filename="ecology-source.mp3" />
+          </div>
         </div>
       </section>
 
