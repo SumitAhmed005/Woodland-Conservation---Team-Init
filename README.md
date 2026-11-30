@@ -63,7 +63,8 @@ src/
 ├── index.css            Global styles
 │
 ├── appearance/          🌗 Dark and light theme
-│   ├── useDarkMode.js       Theme switch logic
+│   ├── useDarkMode.js       Theme switch logic (remembers the visitor's choice)
+│   ├── theme.css            Text colour for each mode, font, no bold
 │   ├── GlassPanels.jsx      Frosted-glass panels around each page
 │   └── backgrounds/         darkmode.jpg, lightmode.jpg
 │
@@ -109,6 +110,8 @@ cypress/
 | I want to change… | Go to |
 |---|---|
 | Dark / light theme | `src/appearance/` |
+| Text colour in light / dark mode | `src/appearance/theme.css` |
+| Button / accent colour (one blue, no red or green) | `tailwind.config.js` |
 | The toggle button | `src/layout/Navigation.jsx` |
 | Nav bar links | `src/layout/Navigation.jsx` |
 | Footer | `src/layout/Footer.jsx` |
