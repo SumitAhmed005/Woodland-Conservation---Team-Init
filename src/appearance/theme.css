@@ -19,6 +19,7 @@
 
 body {
   font-family: "Calibri", "Carlito", "Segoe UI", Arial, sans-serif;
+    font-size: 1.125rem;
   font-weight: 400;
   line-height: 1.2;            /* single spaced */
   color: var(--text-light-mode);
@@ -26,6 +27,11 @@ body {
   -webkit-hyphens: none;
   word-break: normal;
   overflow-wrap: normal;       /* move whole words to the next line instead */
+}
+
+#root p:not(.leaflet-container *) {
+    font-size: 1.125rem;
+    line-height: 1.2;
 }
 
 body.dark {
@@ -62,6 +68,7 @@ body.dark #root [class*="dark:text-"]:not(svg):not(.leaflet-container *) {
 body:not(.dark) #root ::placeholder {
   color: #4b5563;
 }
+
 body.dark #root ::placeholder {
   color: #c9bd8a;
 }
