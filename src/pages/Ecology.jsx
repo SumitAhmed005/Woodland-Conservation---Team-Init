@@ -418,10 +418,6 @@ const Ecology = () => {
                         {t("ecology.category")}
                       </h3>
                       <p>{categoryName(selectedItem.categoryKey)}</p>
-
-                      <div className="mt-3">
-                        <NarrationButton filename={`ecology-${selectedItem.id}.mp3`} />
-                      </div>
                     </div>
 
                     {relatedSpecies.length > 0 ? (
@@ -434,18 +430,12 @@ const Ecology = () => {
                             <li key={name}>{speciesName(name)}</li>
                           ))}
                         </ul>
-
-                        <div className="mt-3">
-                          <NarrationButton filename={`ecology-related-${selectedItem.id}.mp3`} />
-                        </div>
                       </div>
                     ) : null}
 
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {t("ecology.fieldNotes")}
                     </p>
-
-                    <NarrationButton filename="ecology-field-notes.mp3" />
                   </div>
                 </div>
               </div>
@@ -461,10 +451,6 @@ const Ecology = () => {
           <p className="text-xs text-slate-600 dark:text-slate-400">
             <strong className="text-slate-700 dark:text-slate-300">{t("ecology.sourceLabel")}</strong> Natural History of the French Village Conservation Woodland. A Report to the French Village Conservation Woodland Committee by David Patriquin, Jess Lewis, Livy Fraser, Liam Holwell, Rohan Kariyawansa. Nov. 2021
           </p>
-
-          <div className="mt-3">
-            <NarrationButton filename="ecology-source.mp3" />
-          </div>
         </div>
       </section>
 

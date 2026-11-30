@@ -53,7 +53,6 @@ export default function NaturalBurial() {
       img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&h=600&fit=crop",
       description: t("burial.cards.nature.description"),
       extraNote: t("burial.cards.nature.note"),
-      audioFile: "burial-nature.mp3",
     },
     {
       title: t("burial.cards.forest.title"),
@@ -61,7 +60,6 @@ export default function NaturalBurial() {
       img: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&h=600&fit=crop",
       description: t("burial.cards.forest.description"),
       extraNote: t("burial.cards.forest.note"),
-      audioFile: "burial-forest.mp3",
     },
     {
       title: t("burial.cards.peaceful.title"),
@@ -69,7 +67,6 @@ export default function NaturalBurial() {
       img: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&h=600&fit=crop",
       description: t("burial.cards.peaceful.description"),
       extraNote: t("burial.cards.peaceful.note"),
-      audioFile: "burial-peaceful.mp3",
     },
   ];
 
@@ -78,19 +75,16 @@ export default function NaturalBurial() {
       title: t("burial.benefits.earth.title"),
       icon: <FaCloudSun className="text-emerald-500 text-3xl" />,
       text: t("burial.benefits.earth.text"),
-      audioFile: "burial-earth.mp3",
     },
     {
       title: t("burial.benefits.simple.title"),
       icon: <FaPeace className="text-emerald-500 text-3xl" />,
       text: t("burial.benefits.simple.text"),
-      audioFile: "burial-simple.mp3",
     },
     {
       title: t("burial.benefits.community.title"),
       icon: <FaHandsHelping className="text-emerald-500 text-3xl" />,
       text: t("burial.benefits.community.text"),
-      audioFile: "burial-community.mp3",
     },
   ];
 
@@ -146,8 +140,6 @@ export default function NaturalBurial() {
             <p className="text-xs text-slate-500 dark:text-slate-400 italic mt-auto">
               {card.extraNote}
             </p>
-
-            <NarrationButton filename={card.audioFile} />
           </article>
         ))}
       </section>
@@ -172,20 +164,12 @@ export default function NaturalBurial() {
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 {b.text}
               </p>
-
-              <div className="mt-3">
-                <NarrationButton filename={b.audioFile} />
-              </div>
             </div>
           ))}
         </div>
         <p className="text-center text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-8">
           {t("burial.closing")}
         </p>
-
-        <div className="mt-3 text-center">
-          <NarrationButton filename="burial-closing.mp3" />
-        </div>
       </section>
 
       <Footer />

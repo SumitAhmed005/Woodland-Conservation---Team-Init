@@ -67,9 +67,6 @@ const Contact = () => {
 
       <section className={`${glassPanel} p-6`}>
         <form className="space-y-6">
-
-          <NarrationButton filename="contact-form.mp3" />
-
           <div className="grid gap-6 md:grid-cols-2">
             {[
               {
@@ -170,20 +167,12 @@ const Contact = () => {
               <span>Halifax, Nova Scotia</span>
             </div>
           </div>
-
-          <div className="mt-4">
-            <NarrationButton filename="contact-direct.mp3" />
-          </div>
         </div>
         <div>
           <h2 className="text-2xl font-semibold">{t("contact.followTitle")}</h2>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             {t("contact.followBody")}
           </p>
-
-          <div className="mt-4">
-            <NarrationButton filename="contact-social.mp3" />
-          </div>
 
           <div className="mt-4 flex gap-4">
             {[

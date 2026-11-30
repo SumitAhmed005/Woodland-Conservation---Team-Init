@@ -241,9 +241,6 @@ export default function About() {
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
               {t(text)}
             </p>
-            <div className="mt-3">
-              <NarrationButton filename={`about-mission-${title.split(".")[2]}.mp3`} />
-            </div>
           </article>
         ))}
       </section>
@@ -264,11 +261,6 @@ export default function About() {
           <p className="text-sm text-slate-600 dark:text-slate-300">
             {t("about.why.p4")}
           </p>
-
-          {/* AUDIO CONTROLS: WHY THIS WOODLAND MATTERS */}
-          <div className="flex flex-wrap gap-3 pt-2">
-            <NarrationButton filename="about-why.mp3" />
-          </div>
 
           <div className="pt-2">
             <Link
@@ -295,8 +287,6 @@ export default function About() {
           {t("about.timelineIntro")}
         </p>
 
-        <NarrationButton filename="about-timeline-intro.mp3" />
-
         <div className="grid gap-4 md:grid-cols-5">
           {timeline.map(({ year, title, body }) => (
             <article
@@ -312,9 +302,6 @@ export default function About() {
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
                 {t(body)}
               </p>
-              <div className="mt-3">
-                <NarrationButton filename={`about-timeline-${title.split(".")[2]}.mp3`} />
-              </div>
             </article>
           ))}
         </div>
@@ -327,8 +314,6 @@ export default function About() {
         <p className="text-sm text-slate-600 dark:text-slate-300">
           {t("about.storiesIntro")}
         </p>
-
-        <NarrationButton filename="about-stories-intro.mp3" />
 
         <div className="grid gap-4 md:grid-cols-2">
           {photoStories.map(({ image, title, caption, link }) => (
@@ -348,8 +333,6 @@ export default function About() {
                     {t(caption)}
                   </p>
                 </div>
-
-                <NarrationButton filename={`about-story-${title.split(".")[2]}.mp3`} />
 
                 <div className="flex flex-wrap gap-3">
                   {link === "map" ? (
@@ -393,8 +376,6 @@ export default function About() {
             </div>
           ))}
         </div>
-
-        <NarrationButton filename="about-prompts.mp3" />
       </section>
 
       <section className={`${glassPanel} grid gap-6 md:grid-cols-2`}>
@@ -428,8 +409,6 @@ export default function About() {
               </span>
             </div>
           </div>
-
-          <NarrationButton filename="about-promise.mp3" />
         </div>
       </section>
 

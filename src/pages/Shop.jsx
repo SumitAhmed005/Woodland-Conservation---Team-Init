@@ -112,8 +112,6 @@ export default function Shop() {
                 {t(`shop.items.${item.id}.season`)}
               </p>
             </div>
-
-            <NarrationButton filename={`shop-${item.id}.mp3`} />
           </article>
         ))}
       </section>
@@ -128,10 +126,6 @@ export default function Shop() {
           <p>
             {t("shop.aboutBody2")}
           </p>
-        </div>
-
-        <div className="mt-4">
-          <NarrationButton filename="shop-about.mp3" />
         </div>
       </section>
 

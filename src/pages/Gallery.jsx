@@ -131,10 +131,6 @@ const Gallery = () => {
             {t("gallery.uploadHint")}
           </p>
 
-          <div className="mt-3">
-            <NarrationButton filename="gallery-upload.mp3" />
-          </div>
-
           <label className="block mt-4 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded cursor-pointer">
             {t("gallery.uploadButton")}
             <input
