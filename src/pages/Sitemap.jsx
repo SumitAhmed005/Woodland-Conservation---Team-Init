@@ -2,6 +2,7 @@
  * ================================================================================
  * File: Sitemap.jsx
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
+ * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected map text, stop names and popups to translations
  * Description: Interactive trail map component with static view, geolocation tracking,
  * proximity-based audio triggers (Talking Trees), and real-time POI detection.
  * Uses Leaflet for map rendering and geospatial utilities for distance calculations.
@@ -24,6 +25,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import mapData from "../data/map.json";
+import { useLanguage } from "../locales/LanguageContext";
 import {
   pointInPolygon,
   distanceToPolygonMeters,
@@ -283,10 +285,19 @@ function sanitizePolygonCoords(poly) {
  * @returns {JSX.Element}
  */
 export default function Sitemap() {
+  const { t } = useLanguage();
+
+  // Stop names and popup text come from map.pois.<id> in the locale files when available,
+  // otherwise from map.json (so new stops still show up before they are translated)
+  const poiText = (poi, field) => {
+    const key = `map.pois.${poi.id}.${field}`;
+    const value = t(key);
+    return value === key ? poi[field] : value;
+  };
   // ============================================================================
   // State Management
   // ============================================================================
-  
+
   // Detect mobile viewport for responsive layout adjustments
   const [isMobile, setIsMobile] = useState(false);
   // Current map view mode (overview or trail-focused)
@@ -298,7 +309,7 @@ export default function Sitemap() {
   // ============================================================================
   // Side Effects
   // ============================================================================
-  
+
   /**
    * Detect mobile viewport and update state on resize
    * 720px breakpoint matches Tailwind's md breakpoint
@@ -324,7 +335,7 @@ export default function Sitemap() {
   // ============================================================================
   // Data Processing (Memoized)
   // ============================================================================
-  
+
   /**
    * Extract and sanitize site border polygon from map data
    * Multiple fallback paths handle different data structure versions
@@ -346,10 +357,10 @@ export default function Sitemap() {
    */
   const areas = useMemo(() => {
     const rawAreas = mapData?.areas || {};
-    const areaEntries = Object.entries(rawAreas).filter(([key, value]) => 
+    const areaEntries = Object.entries(rawAreas).filter(([key, value]) =>
       key !== 'siteBorder' && Array.isArray(value)
     );
-    
+
     return areaEntries.map(([key, coords]) => ({
       id: key,
       name:
@@ -407,7 +418,7 @@ export default function Sitemap() {
   // ============================================================================
   // Geolocation State
   // ============================================================================
-  
+
   // Track whether geolocation watch is active
   const [watching, setWatching] = useState(false);
   // Current user position from geolocation API
@@ -516,9 +527,9 @@ export default function Sitemap() {
     try {
       if (!userPos || !siteBorder.length) return null;
       const inside = pointInPolygon(userPos, siteBorder);
-      if (inside) return "You’re inside the Woodland Conservation Area.";
+      if (inside) return "map.inside";
       const dist = distanceToPolygonMeters(userPos, siteBorder);
-      if (dist <= 50) return "You’re near the Woodland Conservation Area.";
+      if (dist <= 50) return "map.near";
       return null;
     } catch (e) {
       console.warn("Inside/near calc error:", e);
@@ -573,13 +584,13 @@ export default function Sitemap() {
     return [avgLat, avgLng];
   }, [displayPois]);
 
-    const mapHeight = useMemo(() => `calc(100vh - ${NAV_LAYOUT_OFFSET_PX}px)`, []);
+  const mapHeight = useMemo(() => `calc(100vh - ${NAV_LAYOUT_OFFSET_PX}px)`, []);
   const boundsPadding = useMemo(() => {
     const base = viewMode === VIEW_MODES.TRAIL ? 24 : 48;
     const mobileBase = viewMode === VIEW_MODES.TRAIL ? 16 : 32;
     return isMobile ? [mobileBase, mobileBase] : [base, base];
   }, [isMobile, viewMode]);
-    const modeButtonClass = (mode) =>
+  const modeButtonClass = (mode) =>
     [
       "px-4 py-1.5 text-sm sm:text-base font-semibold rounded-full transition-all duration-200",
       viewMode === mode
@@ -606,23 +617,23 @@ export default function Sitemap() {
   };
   const controlPositionStyle = isMobile
     ? {
-        position: "absolute",
-        left: "50%",
-        bottom: 20,
-        transform: "translateX(-50%)",
-        zIndex: 10,
-        display: "flex",
-        gap: 8,
-      }
+      position: "absolute",
+      left: "50%",
+      bottom: 20,
+      transform: "translateX(-50%)",
+      zIndex: 10,
+      display: "flex",
+      gap: 8,
+    }
     : {
-        position: "absolute",
-        left: 12,
-        top: 12,
-        zIndex: 10,
-        display: "flex",
-        gap: 8,
-      };
-    const isTrailMode = viewMode === VIEW_MODES.TRAIL;
+      position: "absolute",
+      left: 12,
+      top: 12,
+      zIndex: 10,
+      display: "flex",
+      gap: 8,
+    };
+  const isTrailMode = viewMode === VIEW_MODES.TRAIL;
   const trailLineCoords = useMemo(() => {
     return TRAIL_POI_IDS.map((id) => {
       const poi = pois.find((p) => p.id === id);
@@ -630,35 +641,35 @@ export default function Sitemap() {
     }).filter(Boolean);
   }, [pois]);
 
-    const legendTheme = useMemo(
-      () => ({
-        cardBg: "rgba(255,255,255,0.85)",
-        cardBorder: "1px solid rgba(255,255,255,0.6)",
-        cardShadow: "0 12px 32px rgba(15,23,42,0.15)",
-        textColor: "#0f172a",
-        headerColor: "#0f172a",
-      }),
-      []
-    );
+  const legendTheme = useMemo(
+    () => ({
+      cardBg: "rgba(255,255,255,0.85)",
+      cardBorder: "1px solid rgba(255,255,255,0.6)",
+      cardShadow: "0 12px 32px rgba(15,23,42,0.15)",
+      textColor: "#0f172a",
+      headerColor: "#0f172a",
+    }),
+    []
+  );
 
-    const mapLegendItems = [
-      { label: "Site Border", stroke: "#000", variant: "line" },
-      {
-        label: AREA_STYLES.rewildingArea.label,
-        stroke: AREA_STYLES.rewildingArea.stroke,
-        fill: AREA_STYLES.rewildingArea.fill,
-      },
-      {
-        label: AREA_STYLES.yellowBirchArea.label,
-        stroke: AREA_STYLES.yellowBirchArea.stroke,
-        fill: AREA_STYLES.yellowBirchArea.fill,
-      },
-      {
-        label: AREA_STYLES.wetlandArea.label,
-        stroke: AREA_STYLES.wetlandArea.stroke,
-        fill: AREA_STYLES.wetlandArea.fill,
-      },
-    ];
+  const mapLegendItems = [
+    { label: "map.legend.siteBorder", stroke: "#000", variant: "line" },
+    {
+      label: "map.areas.rewildingArea",
+      stroke: AREA_STYLES.rewildingArea.stroke,
+      fill: AREA_STYLES.rewildingArea.fill,
+    },
+    {
+      label: "map.areas.yellowBirchArea",
+      stroke: AREA_STYLES.yellowBirchArea.stroke,
+      fill: AREA_STYLES.yellowBirchArea.fill,
+    },
+    {
+      label: "map.areas.wetlandArea",
+      stroke: AREA_STYLES.wetlandArea.stroke,
+      fill: AREA_STYLES.wetlandArea.fill,
+    },
+  ];
 
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
@@ -707,14 +718,14 @@ export default function Sitemap() {
               className={modeButtonClass(VIEW_MODES.OVERVIEW)}
               onClick={() => setViewMode(VIEW_MODES.OVERVIEW)}
             >
-              Overview
+              {t("map.overview")}
             </button>
             <button
               type="button"
               className={modeButtonClass(VIEW_MODES.TRAIL)}
               onClick={() => setViewMode(VIEW_MODES.TRAIL)}
             >
-              Trail
+              {t("map.trail")}
             </button>
           </div>
         </div>
@@ -722,7 +733,7 @@ export default function Sitemap() {
         {/* North arrow from /public/images */}
         <img
           src="/images/north-arrow.jpg"
-          alt="North arrow"
+          alt={t("map.northArrow")}
           style={{
             position: "absolute",
             right: 8,
@@ -738,10 +749,10 @@ export default function Sitemap() {
         {/* Controls */}
         <div style={controlPositionStyle}>
           <button onClick={startWatch} style={overlayButtonStyle}>
-            Locate
+            {t("map.locate")}
           </button>
           <button onClick={stopWatch} style={overlayDangerButtonStyle}>
-            Stop
+            {t("map.stop")}
           </button>
         </div>
 
@@ -762,7 +773,7 @@ export default function Sitemap() {
               boxShadow: "0 10px 30px rgba(15,23,42,0.18)",
             }}
           >
-            {insideMsg}
+            {t(insideMsg)}
           </div>
         )}
 
@@ -794,34 +805,34 @@ export default function Sitemap() {
           />
 
           {/* Site border */}
-            {viewMode === VIEW_MODES.OVERVIEW && siteBorder.length > 1 && (
-              <Polyline
-                positions={[...siteBorder, siteBorder[0]]}
-                pathOptions={{ color: "#111", weight: 3, opacity: 1 }}
-              >
-                <Tooltip sticky direction="top">
-                  Woodland Site Border
-                </Tooltip>
-              </Polyline>
-            )}
+          {viewMode === VIEW_MODES.OVERVIEW && siteBorder.length > 1 && (
+            <Polyline
+              positions={[...siteBorder, siteBorder[0]]}
+              pathOptions={{ color: "#111", weight: 3, opacity: 1 }}
+            >
+              <Tooltip sticky direction="top">
+                {t("map.siteBorderTooltip")}
+              </Tooltip>
+            </Polyline>
+          )}
 
           {/* Areas */}
           {viewMode === VIEW_MODES.OVERVIEW &&
             areas.map((a) => (
-            <Polygon
-              key={a.id}
-              positions={a.coords}
-              pathOptions={{
-                color: a.style.stroke,
-                weight: 2.2,
-                fillColor: a.style.fill,
-                fillOpacity: 1,
-              }}
-            >
-              <Tooltip sticky direction="center">
-                {a.name}
-              </Tooltip>
-            </Polygon>
+              <Polygon
+                key={a.id}
+                positions={a.coords}
+                pathOptions={{
+                  color: a.style.stroke,
+                  weight: 2.2,
+                  fillColor: a.style.fill,
+                  fillOpacity: 1,
+                }}
+              >
+                <Tooltip sticky direction="center">
+                  {t(`map.areas.${a.id}`)}
+                </Tooltip>
+              </Polygon>
             ))}
 
           {/* Trail line */}
@@ -834,24 +845,24 @@ export default function Sitemap() {
 
           {/* POIs */}
           {viewMode === VIEW_MODES.TRAIL && displayPois.map((p) => (
-            <Marker 
-              key={p.id || `${p.lat},${p.lng}`} 
+            <Marker
+              key={p.id || `${p.lat},${p.lng}`}
               position={[p.lat, p.lng]}
               icon={createCustomIcon(p.type)}
             >
               <Popup>
                 <div style={{ minWidth: '150px' }}>
                   <div style={{ fontWeight: 400, marginBottom: '8px', fontSize: '15px' }}>
-                    {p.name}
+                    {poiText(p, "name")}
                   </div>
                   {p.clickText && (
                     <div style={{ fontSize: 12, color: "#666", lineHeight: '1.4' }}>
-                      {p.clickText}
+                      {poiText(p, "clickText")}
                     </div>
                   )}
                   {p.audioSrc && (
                     <div style={{ marginTop: '8px', fontSize: 11, color: "#888" }}>
-                      🔊 Audio available
+                      {t("map.audioAvailable")}
                     </div>
                   )}
                 </div>
@@ -863,7 +874,7 @@ export default function Sitemap() {
           {userPos && (
             <>
               <Marker position={[userPos.lat, userPos.lng]} icon={userLocationIcon}>
-                <Popup>You are here</Popup>
+                <Popup>{t("map.youAreHere")}</Popup>
               </Marker>
               <Circle
                 center={[userPos.lat, userPos.lng]}
@@ -898,13 +909,13 @@ export default function Sitemap() {
           >
             {!closestPoi3m && (
               <div style={{ fontSize: 14, color: "#111" }}>
-                Move closer to a Talking Tree (within 3 m) to enable audio.
+                {t("map.moveCloser")}
               </div>
             )}
             {closestPoi3m && (
               <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                 <div style={{ fontSize: 14, color: "#111" }}>
-                  <strong>{closestPoi3m.poi.name}</strong>{" "}
+                  <strong>{poiText(closestPoi3m.poi, "name")}</strong>{" "}
                   <span style={{ color: "#6b7280" }}>
                     ({closestPoi3m.distance.toFixed(1)} m)
                   </span>
@@ -919,7 +930,7 @@ export default function Sitemap() {
                       borderRadius: 6,
                     }}
                   >
-                    ▶ Play Audio
+                    {t("map.playAudio")}
                   </button>
                 ) : (
                   <button
@@ -931,7 +942,7 @@ export default function Sitemap() {
                       borderRadius: 6,
                     }}
                   >
-                    ■ Stop
+                    {t("map.stopAudio")}
                   </button>
                 )}
               </div>
@@ -945,118 +956,118 @@ export default function Sitemap() {
         </div>
 
         {/* Legends */}
-          {viewMode === VIEW_MODES.OVERVIEW && (
+        {viewMode === VIEW_MODES.OVERVIEW && (
+          <div
+            style={{
+              position: "absolute",
+              right: 12,
+              top: 100,
+              zIndex: 20,
+              padding: "12px 16px",
+              borderRadius: 12,
+              minWidth: 180,
+              background: legendTheme.cardBg,
+              border: legendTheme.cardBorder,
+              boxShadow: legendTheme.cardShadow,
+              color: legendTheme.textColor,
+            }}
+          >
             <div
               style={{
-                position: "absolute",
-                right: 12,
-                top: 100,
-                zIndex: 20,
-                padding: "12px 16px",
-                borderRadius: 12,
-                minWidth: 180,
-                background: legendTheme.cardBg,
-                border: legendTheme.cardBorder,
-                boxShadow: legendTheme.cardShadow,
-                color: legendTheme.textColor,
+                fontWeight: 400,
+                marginBottom: 8,
+                fontSize: 14,
+                color: legendTheme.headerColor,
               }}
             >
-              <div
-                style={{
-                  fontWeight: 400,
-                  marginBottom: 8,
-                  fontSize: 14,
-                  color: legendTheme.headerColor,
-                }}
-              >
-                Map Legend
-              </div>
-              {mapLegendItems.map((item) => (
-                <div
-                  key={item.label}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    marginBottom: 6,
-                    fontSize: 13,
-                    color: legendTheme.textColor,
-                  }}
-                >
-                  {item.variant === "line" ? (
-                    <span
-                      style={{
-                        width: 32,
-                        height: 3,
-                        borderRadius: 999,
-                        backgroundColor: item.stroke,
-                        display: "inline-block",
-                      }}
-                    />
-                  ) : (
-                    <span
-                      style={{
-                        width: 24,
-                        height: 12,
-                        borderRadius: 4,
-                        border: `2px solid ${item.stroke}`,
-                        background: item.fill,
-                      }}
-                    />
-                  )}
-                  {item.label}
-                </div>
-              ))}
+              {t("map.mapLegend")}
             </div>
-          )}
-
-          {viewMode === VIEW_MODES.TRAIL && (
-            <div
-              style={{
-                position: "absolute",
-                right: 12,
-                top: 100,
-                zIndex: 20,
-                padding: "12px 16px",
-                borderRadius: 12,
-                minWidth: 160,
-                background: legendTheme.cardBg,
-                border: legendTheme.cardBorder,
-                boxShadow: legendTheme.cardShadow,
-                color: legendTheme.textColor,
-              }}
-            >
+            {mapLegendItems.map((item) => (
               <div
-                style={{
-                  fontWeight: 400,
-                  marginBottom: 8,
-                  fontSize: 14,
-                  color: legendTheme.headerColor,
-                }}
-              >
-                Trail Legend
-              </div>
-              <div
+                key={item.label}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
+                  marginBottom: 6,
+                  fontSize: 13,
                   color: legendTheme.textColor,
                 }}
               >
-                <span
-                  style={{
-                    width: 32,
-                    height: 3,
-                    background: "#000",
-                    borderRadius: 999,
-                    display: "inline-block",
-                  }}
-                />
-                Main Trail
+                {item.variant === "line" ? (
+                  <span
+                    style={{
+                      width: 32,
+                      height: 3,
+                      borderRadius: 999,
+                      backgroundColor: item.stroke,
+                      display: "inline-block",
+                    }}
+                  />
+                ) : (
+                  <span
+                    style={{
+                      width: 24,
+                      height: 12,
+                      borderRadius: 4,
+                      border: `2px solid ${item.stroke}`,
+                      background: item.fill,
+                    }}
+                  />
+                )}
+                {t(item.label)}
               </div>
+            ))}
+          </div>
+        )}
+
+        {viewMode === VIEW_MODES.TRAIL && (
+          <div
+            style={{
+              position: "absolute",
+              right: 12,
+              top: 100,
+              zIndex: 20,
+              padding: "12px 16px",
+              borderRadius: 12,
+              minWidth: 160,
+              background: legendTheme.cardBg,
+              border: legendTheme.cardBorder,
+              boxShadow: legendTheme.cardShadow,
+              color: legendTheme.textColor,
+            }}
+          >
+            <div
+              style={{
+                fontWeight: 400,
+                marginBottom: 8,
+                fontSize: 14,
+                color: legendTheme.headerColor,
+              }}
+            >
+              {t("map.trailLegend")}
             </div>
-          )}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                color: legendTheme.textColor,
+              }}
+            >
+              <span
+                style={{
+                  width: 32,
+                  height: 3,
+                  background: "#000",
+                  borderRadius: 999,
+                  display: "inline-block",
+                }}
+              />
+              {t("map.mainTrail")}
+            </div>
+          </div>
+        )}
 
         {/* (Legend and trail timeline removed per request) */}
       </div>
