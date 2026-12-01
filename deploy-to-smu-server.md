@@ -2,13 +2,13 @@
 
 ## Server Information
 - **Server**: ugdev.cs-smu.ca
-- **Username**: group26G@ugdev.cs-smu.ca
+- **Username**: group27E@ugdev.cs-smu.ca
 - **Password**: password
 
 ## Step 1: Connect to the Server
 
 ```bash
-ssh group26G@ugdev.cs-smu.ca
+ssh group27e@ugdev.cs-smu.ca
 ```
 
 When prompted, enter the password: `password`

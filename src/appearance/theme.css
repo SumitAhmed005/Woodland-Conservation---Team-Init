@@ -1,0 +1,74 @@
+/**
+ * File: theme.css
+ * Author: Hafsa Zubair (Team Init) Fall 2026
+ * Description: Site-wide text rules for light and dark mode, following the
+ * client's Woodland Guidelines:
+ *  - Light mode: black text.
+ *  - Dark mode: pale yellow text.
+ *  - Calibri, sans serif, never bold, single spaced.
+ *  - Words are never broken over two lines (no hyphens, no mid-word breaks).
+ * The colour values are set once below, so the whole site changes from here.
+ * Colours inside the Leaflet map (white popups and legends) are left alone so
+ * they stay readable.
+ */
+
+:root {
+  --text-light-mode: #000000; /* black */
+  --text-dark-mode: #f3e5ab;  /* pale yellow */
+}
+
+body {
+  font-family: "Calibri", "Carlito", "Segoe UI", Arial, sans-serif;
+    font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.2;            /* single spaced */
+  color: var(--text-light-mode);
+  hyphens: none;               /* never split a word with a hyphen */
+  -webkit-hyphens: none;
+  word-break: normal;
+  overflow-wrap: normal;       /* move whole words to the next line instead */
+}
+
+#root p:not(.leaflet-container *) {
+    font-size: 1.125rem;
+    line-height: 1.2;
+}
+
+body.dark {
+  color: var(--text-dark-mode);
+}
+
+/* No bold anywhere, including headings and <strong> */
+b,
+strong,
+th,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 400;
+}
+
+/* Light mode: grey text becomes black (icons keep their own colour) */
+body:not(.dark) #root [class*="text-slate-"]:not(svg):not(.leaflet-container *),
+body:not(.dark) #root [class*="text-gray-"]:not(svg):not(.leaflet-container *) {
+  color: var(--text-light-mode);
+}
+
+/* Dark mode: all body text becomes pale yellow (icons keep their own colour) */
+body.dark #root [class*="text-slate-"]:not(svg):not(.leaflet-container *),
+body.dark #root [class*="text-gray-"]:not(svg):not(.leaflet-container *),
+body.dark #root [class*="dark:text-"]:not(svg):not(.leaflet-container *) {
+  color: var(--text-dark-mode);
+}
+
+/* Muted placeholder text in form fields, in each mode */
+body:not(.dark) #root ::placeholder {
+  color: #4b5563;
+}
+
+body.dark #root ::placeholder {
+  color: #c9bd8a;
+}

@@ -2,14 +2,21 @@ import { useEffect, useState } from "react";
 import { IoVolumeHighOutline, IoStopOutline } from "react-icons/io5";
 import imageAudio from "../data/imageAudio.json";
 import { subscribe, toggleImageAudio, stopImageAudio, getActiveId } from "../utils/imageAudioPlayer";
+import { useLanguage } from "../locales/LanguageContext";
 
 export default function ImageAudioButton({ id }) {
   const [activeId, setActiveId] = useState(null);
+  const { lang } = useLanguage();
 
   useEffect(() => subscribe(setActiveId), []);
   useEffect(() => () => { if (getActiveId() === id) stopImageAudio(); }, [id]);
+  useEffect(() => { if (getActiveId() === id) stopImageAudio(); }, [lang]);
 
-  const src = id ? imageAudio[id] : null;
+  const baseSrc = id ? imageAudio[id] : null;
+  const src =
+    baseSrc && String(lang).startsWith("fr")
+      ? baseSrc.replace("/audio/images/en/", "/audio/images/fr/")
+      : baseSrc;
   if (!src) return null;
 
   const playing = activeId === id;

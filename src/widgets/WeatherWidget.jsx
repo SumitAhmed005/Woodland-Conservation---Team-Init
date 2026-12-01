@@ -2,6 +2,7 @@
  * ================================================================================
  * File: WeatherWidget.jsx
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
+ * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Translated weather labels and status messages
  * Description: Weather display component fetching current conditions from Open-Meteo API
  * with 15-minute caching to reduce API calls and improve performance.
  * ================================================================================
@@ -11,6 +12,7 @@ import React, { useState, useEffect } from "react";
 import { IoLocationOutline } from "react-icons/io5";
 import { FaSun, FaCloud, FaCloudRain, FaSnowflake, FaSmog, FaMoon } from "react-icons/fa";
 import { fetchWeatherApi } from "openmeteo";
+import { useLanguage } from "../locales/LanguageContext";
 
 // ============================================================================
 // WeatherWidget Component
@@ -21,10 +23,19 @@ import { fetchWeatherApi } from "openmeteo";
  * @returns {JSX.Element}
  */
 const WeatherWidget = () => {
+  const { t } = useLanguage();
+
+  // Weather descriptions come from weather.conditions.<description> in the locale files.
+  // Cached data (saved in English) still translates because the English text is the key.
+  const describe = (description) => {
+    const key = `weather.conditions.${description}`;
+    const value = t(key);
+    return value === key ? description : value;
+  };
   // ============================================================================
   // State Management
   // ============================================================================
-  
+
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -32,7 +43,7 @@ const WeatherWidget = () => {
   // ============================================================================
   // Constants
   // ============================================================================
-  
+
   // Conservation site coordinates (71 St. Pauls Lane, French Village, NS)
   const lat = 44.623917;
   const lon = -63.920472;
@@ -43,7 +54,7 @@ const WeatherWidget = () => {
   // ============================================================================
   // Utility Functions
   // ============================================================================
-  
+
   /**
    * Map WMO weather interpretation codes to readable weather conditions
    * WMO codes are standard numeric codes used by meteorological services
@@ -117,7 +128,7 @@ const WeatherWidget = () => {
   // ============================================================================
   // Data Fetching & Side Effects
   // ============================================================================
-  
+
   /**
    * Fetch weather data on mount and set up refresh interval
    * Checks cache first to avoid unnecessary API calls
@@ -195,7 +206,7 @@ const WeatherWidget = () => {
     if (!cachedWeather) {
       fetchWeather();
     }
-    
+
     // Set up refresh interval: fetch every 15 minutes to keep data current
     const interval = setInterval(fetchWeather, 900000);
     return () => clearInterval(interval);
@@ -204,7 +215,7 @@ const WeatherWidget = () => {
   // ============================================================================
   // Rendering Helpers
   // ============================================================================
-  
+
   /**
    * Get appropriate weather icon based on condition and time of day
    * Shows sun/moon for clear weather, specific icons for other conditions
@@ -238,13 +249,13 @@ const WeatherWidget = () => {
   // ============================================================================
   // Render
   // ============================================================================
-  
+
   // Show loading spinner while fetching initial data
   if (loading) {
     return (
       <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
         <div className="h-3 w-3 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent"></div>
-        <span className="hidden sm:inline">Loading...</span>
+        <span className="hidden sm:inline">{t("weather.loading")}</span>
       </div>
     );
   }
@@ -253,7 +264,7 @@ const WeatherWidget = () => {
     return (
       <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
         <IoLocationOutline />
-        <span className="hidden sm:inline">Weather unavailable</span>
+        <span className="hidden sm:inline">{t("weather.unavailable")}</span>
       </div>
     );
   }
@@ -263,7 +274,7 @@ const WeatherWidget = () => {
     return (
       <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
         <IoLocationOutline />
-        <span className="hidden sm:inline">Weather unavailable</span>
+        <span className="hidden sm:inline">{t("weather.unavailable")}</span>
       </div>
     );
   }
@@ -287,8 +298,8 @@ const WeatherWidget = () => {
       <div className="flex-shrink-0">{getWeatherIcon(weather.weather[0].main, getIsDay() ? 1 : 0)}</div>
       <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5">
         <span className="font-semibold whitespace-nowrap">{Math.round(weather.main.temp)}°C</span>
-        <span className="hidden sm:inline text-slate-500 dark:text-slate-400">•</span>
-        <span className="capitalize text-slate-600 dark:text-slate-300 text-center sm:text-left">{weather.weather[0].description}</span>
+        <span className="hidden 2xl:inline text-slate-500 dark:text-slate-400">•</span>
+        <span className="hidden 2xl:inline capitalize text-slate-600 dark:text-slate-300 text-center sm:text-left">{describe(weather.weather[0].description)}</span>
       </div>
     </div>
   );
