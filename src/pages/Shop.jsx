@@ -19,6 +19,7 @@ import appleTreesImage from "../assets/Shop/Appletrees.jpg";
 import pinCherryImage from "../assets/Shop/Pin Cherry.jpg";
 import jamsImage from "../assets/Shop/Jams.jpg";
 import wildPearTreeImage from "../assets/Shop/wild pear tree.jpg";
+import ImageAudioButton from "../components/ImageAudioButton";
 
 // ============================================================================
 // Constants & Configuration
@@ -31,24 +32,28 @@ const glassPanel =
 // Shop items - title, description, price and season text live in shop.items.<id> in the translation files
 const shopItems = [
   {
-    id: "apple-picking", 
+    id: "apple-picking",
     icon: <FaApple className="text-emerald-500 text-3xl" />,
     image: appleTreesImage,
+    audioId: "flora-appletrees",
   },
   {
-    id: "berry-picking", 
+    id: "berry-picking",
     icon: <FaLeaf className="text-emerald-500 text-3xl" />,
     image: pinCherryImage,
+    audioId: "flora-pinecherry",
   },
   {
-    id: "pear-picking", 
+    id: "pear-picking",
     icon: <FaApple className="text-emerald-500 text-3xl" />,
     image: wildPearTreeImage,
+    audioId: "flora-wildpear",
   },
   {
-    id: "homemade-jam", 
+    id: "homemade-jam",
     icon: <FaJar className="text-emerald-500 text-3xl" />,
     image: jamsImage,
+    audioId: "shop-jam",
   },
 ];
 
@@ -260,6 +265,11 @@ export default function Shop() {
                 alt={t(`shop.items.${item.id}.title`)}
                 className="w-full h-full object-cover"
               />
+              {item.audioId && (
+                <div className="absolute bottom-3 right-3 z-20">
+                  <ImageAudioButton id={item.audioId} />
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">

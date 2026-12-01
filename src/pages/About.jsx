@@ -19,6 +19,7 @@ import historicWellImage from "../assets/about/historicwell.jpg";
 import donationImage from "../assets/about/BrineGravestone.jpg";
 import churchSketchImage from "../assets/about/stpaulchurchskech old.png";
 import ecologyImage from "../assets/about/neighbour.JPG";
+import ImageAudioButton from "../components/ImageAudioButton";
 import {
   FaTree,
   FaWater,
@@ -106,39 +107,45 @@ const timeline = [
 const photoStories = [
   {
     image: exerciseImage,
-    title: "about.stories.warmup.title",
+      title: "about.stories.warmup.title",
     link: "map",
     caption: "about.stories.warmup.caption",
+    audioId: "about-exercise",
   },
   {
     image: labyrinthImage,
     title: "about.stories.labyrinth.title",
     link: "map",
     caption: "about.stories.labyrinth.caption",
+    audioId: "about-labyrinth",
   },
   {
     image: telephoneImage,
     title: "about.stories.telephone.title",
     link: "map",
     caption: "about.stories.telephone.caption",
+    audioId: "about-telephone",
   },
   {
     image: farmhouseImage,
     title: "about.stories.farmhouse.title",
     link: "map",
     caption: "about.stories.farmhouse.caption",
+    audioId: "about-farmhouse",
   },
   {
     image: historicWellImage,
     title: "about.stories.wells.title",
     link: "map",
     caption: "about.stories.wells.caption",
+    audioId: "about-historicwell",
   },
   {
     image: ecologyImage,
     title: "about.stories.neighbours.title",
     link: "ecology",
     caption: "about.stories.neighbours.caption",
+    audioId: "about-neighbour",
   },
 ];
 
@@ -392,11 +399,16 @@ export default function About() {
         </div>
         <div className="flex items-center gap-4 lg:flex-col">
           <figure className="mt-6 w-full overflow-hidden rounded-3xl border border-white/40 shadow-inner shadow-slate-900/10 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 dark:border-slate-700/60 sm:mx-auto md:mt-8 lg:mt-0 lg:w-[28rem] xl:w-[32rem]">
+            <div className="relative">
             <img
               src={churchSketchImage}
               alt={t("about.churchAlt")}
               className="h-full w-full object-cover"
-            />
+            /> 
+            <div className="absolute bottom-3 right-3 z-20">
+              <ImageAudioButton id="about-churchsketch" />
+              </div>
+            </div>
           </figure>
         </div>
       </section>
@@ -480,11 +492,16 @@ export default function About() {
           </div>
         </div>
         <figure className="overflow-hidden rounded-2xl border border-white/40 shadow-inner shadow-slate-900/10 dark:border-slate-700/60">
+          <div className="relative">
           <img
             src={donationImage}
             alt={t("about.donationAlt")}
             className="h-full w-full object-cover"
           />
+          <div className="absolute bottom-3 right-3 z-20">
+              <ImageAudioButton id="about-donation" /> 
+           </div>
+           </div>
         </figure>
       </section>
 
@@ -521,16 +538,25 @@ export default function About() {
           {t("about.storiesIntro")}
         </p>
         <div className="grid gap-4 md:grid-cols-2">
-          {photoStories.map(({ image, title, caption, link }) => (
+         
+          {photoStories.map(({ image, title, caption, link, audioId }) => (
+
             <figure
               key={title}
               className="overflow-hidden rounded-2xl border border-white/40 bg-white/60 shadow-inner shadow-slate-900/10 transition hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-500/10 dark:border-slate-700/60 dark:bg-slate-900/55"
             >
+              <div className="relative">
               <img
                 src={image}
                 alt={t(title)}
                 className="h-56 w-full object-cover sm:h-64"
               />
+               {/*Audio buttons*/}
+               <div className="absolute bottom-3 right-3 z-20">
+               <ImageAudioButton id={audioId} />
+               </div>  
+              </div>
+                
               <figcaption className="space-y-3 px-5 py-4">
                 <div>
                   <h3 className="text-lg font-semibold">{t(title)}</h3>
@@ -538,6 +564,7 @@ export default function About() {
                     {t(caption)}
                   </p>
                 </div>
+                
                 <div className="flex flex-wrap gap-3">
                   {link === "map" ? (
                     <Link
@@ -584,11 +611,16 @@ export default function About() {
 
       <section className={`${glassPanel} grid gap-6 md:grid-cols-2`}>
         <figure className="order-last overflow-hidden rounded-2xl border border-white/40 shadow-inner shadow-slate-900/10 dark:border-slate-700/60 md:order-first">
-          <img
+          <div className="relative">
+            <img
             src={lakeshoreImage}
             alt={t("about.lakeAlt")}
             className="h-full w-full object-cover"
           />
+          <div className="absolute bottom-3 right-3 z-20">
+         <ImageAudioButton id="about-lakeshore" />
+         </div>
+         </div>
         </figure>
         <div className="space-y-4">
           <h2 className="text-2xl font-semibold">{t("about.promise.title")}</h2>
