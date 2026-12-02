@@ -21,7 +21,11 @@ import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
 // Reusable glass morphism styling
 const glassPanel =
   "rounded-3xl border border-white/40 bg-white/60 p-6 shadow-lg shadow-slate-900/10 backdrop-blur-2xl transition-colors duration-300 dark:border-slate-700/60 dark:bg-slate-900/55";
-
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB per file
+const MAX_UPLOADS = 20;                // cap on user-added images
+const DEFAULT_IMAGE_COUNT = 9;         // the built-in gallery images
+const MAX_DIMENSION = 1600;            // resize limit in pixels
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 // Import default gallery images from assets folder
 import image1 from '../assets/download-1.jpg';
 import image2 from '../assets/download-2.jpg';
@@ -42,6 +46,36 @@ import ImageAudioButton from "../components/ImageAudioButton";
  * Gallery Component - Photo gallery with upload functionality
  * @returns {JSX.Element}
  */
+// Checks the first bytes of the file, so a renamed non-image is rejected
+const hasImageSignature = async (file) => {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const startsWith = (sig) => sig.every((b, i) => bytes[i] === b);
+
+  return (
+    startsWith([0xff, 0xd8, 0xff]) ||                  // JPEG
+    startsWith([0x89, 0x50, 0x4e, 0x47]) ||            // PNG
+    startsWith([0x47, 0x49, 0x46, 0x38]) ||            // GIF
+    (startsWith([0x52, 0x49, 0x46, 0x46]) &&           // WebP: "RIFF"..."WEBP"
+      bytes[8] === 0x57 && bytes[9] === 0x45 &&
+      bytes[10] === 0x42 && bytes[11] === 0x50)
+  );
+};
+
+// Decodes the image, resizes it, and re-exports it from a canvas.
+// The canvas has no EXIF, so GPS/camera metadata is dropped.
+const stripMetadata = async (file) => {
+  const bitmap = await createImageBitmap(file); // throws if not a real image
+  const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  return { src: canvas.toDataURL("image/webp", 0.9), name: file.name };
+};
+
 const Gallery = () => {
   const { t } = useLanguage();
   // ============================================================================
@@ -65,6 +99,7 @@ const Gallery = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   // Store alert message for API key configuration errors
   const [alertMessage, setAlertMessage] = useState(null);
+  const [uploadErrors, setUploadErrors] = useState([]);
   const synthesizerRef = useRef(null);
   const playerRef = useRef(null);
 
@@ -193,21 +228,42 @@ const Gallery = () => {
   };
 
   // 📸 Handle Image Upload
-  const handleImageUpload = (event) => {
-    const files = event.target.files;
-    const uploadedImages = Array.from(files).map((file) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
+ const handleImageUpload = async (event) => {
+  const files = Array.from(event.target.files);
+  event.target.value = ""; // lets the same file be picked again
 
-      return new Promise((resolve) => {
-        reader.onload = () => resolve({ src: reader.result, name: file.name });
-      });
-    });
+  const errors = [];
+  const valid = [];
+  const slotsLeft = MAX_UPLOADS - (images.length - DEFAULT_IMAGE_COUNT);
 
-    Promise.all(uploadedImages).then((newImages) => {
-      setImages((prev) => [...prev, ...newImages]);
-    });
-  };
+  for (const file of files) {
+    if (valid.length >= slotsLeft) {
+      errors.push(`Upload limit of ${MAX_UPLOADS} images reached.`);
+      break;
+    }
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      errors.push(`${file.name}: only JPG, PNG, WebP and GIF are allowed.`);
+    } else if (file.size > MAX_FILE_SIZE) {
+      errors.push(`${file.name}: larger than 5 MB.`);
+    } else if (!(await hasImageSignature(file))) {
+      errors.push(`${file.name}: not a valid image file.`);
+    } else {
+      valid.push(file);
+    }
+  }
+
+  const results = await Promise.allSettled(valid.map(stripMetadata));
+
+  const added = [];
+  results.forEach((r, i) =>
+    r.status === "fulfilled"
+      ? added.push(r.value)
+      : errors.push(`${valid[i].name}: could not be processed.`)
+  );
+
+  if (added.length) setImages((prev) => [...prev, ...added]);
+  setUploadErrors(errors);
+};
 
   return (
     <div className="flex flex-col gap-8 text-slate-800 dark:text-slate-100">
@@ -287,24 +343,33 @@ const Gallery = () => {
       </section>
 
       {/* IMAGE UPLOAD */}
-      <section className={`${glassPanel} p-6`}>
-        <div className="text-center border-2 border-dashed border-white/60 dark:border-slate-700/60 p-6 rounded-2xl bg-white/40 dark:bg-slate-900/40">
-          <p className="text-gray-700 dark:text-gray-300">
-            {t("gallery.uploadHint")}
-          </p>
+     <section className={`${glassPanel} p-6`}>
+     <div className="text-center border-2 border-dashed border-white/60 dark:border-slate-700/60 p-6 rounded-2xl bg-white/40 dark:bg-slate-900/40">
+    <p className="text-gray-700 dark:text-gray-300">{t("gallery.uploadHint")}</p>
+    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+      JPG, PNG, WebP or GIF, up to 5 MB each.
+    </p>
 
-          <label className="block mt-4 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded cursor-pointer">
-            {t("gallery.uploadButton")}
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleImageUpload}
-              style={{ display: 'none' }}
-            />
-          </label>
-        </div>
-      </section>
+    <label className="mt-4 inline-block bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded cursor-pointer focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+      {t("gallery.uploadButton")}
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        multiple
+        onChange={handleImageUpload}
+        className="sr-only"
+      />
+    </label>
+
+    {uploadErrors.length > 0 && (
+      <ul role="alert" className="mt-4 space-y-1 text-sm text-red-700 dark:text-red-300">
+        {uploadErrors.map((msg, i) => (
+          <li key={i}>{msg}</li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
 
       <Footer />
     </div>
