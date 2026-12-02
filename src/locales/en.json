@@ -67,8 +67,8 @@
     }
   },
   "audio": {
-    "play": "Play Audio",
-    "stop": "Stop Audio"
+    "play": "Listen",
+    "stop": "Stop"
   },
   "footer": {
     "planTitle": "Plan your visit",

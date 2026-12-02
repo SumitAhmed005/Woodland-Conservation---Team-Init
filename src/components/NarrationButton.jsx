@@ -10,6 +10,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../locales/LanguageContext";
 import { playAudio, stopAudio } from "../utils/audioController";
+import { IoVolumeHighOutline, IoStop } from "react-icons/io5";
 
 export default function NarrationButton({ filename }) {
   const { lang, t } = useLanguage();
@@ -74,8 +75,10 @@ export default function NarrationButton({ filename }) {
         type="button"
         onClick={handleClick}
         disabled={!isAvailable || hasError}
-        className="inline-flex items-center rounded-full px-4 py-2 text-base font-normal bg-sky-700 text-white shadow hover:bg-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        aria-pressed={isPlaying}
+        className="inline-flex w-fit self-start items-center gap-1.5 rounded-full bg-sky-700 px-3.5 py-1.5 text-sm text-white shadow-sm transition hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
       >
+        {isPlaying ? <IoStop aria-hidden="true" /> : <IoVolumeHighOutline aria-hidden="true" />}
         {isPlaying ? t("audio.stop") : t("audio.play")}
       </button>
 

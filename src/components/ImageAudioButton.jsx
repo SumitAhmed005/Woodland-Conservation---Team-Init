@@ -25,7 +25,7 @@ export default function ImageAudioButton({ id }) {
       type="button"
       aria-pressed={playing}
       aria-label={playing ? "Stop image description" : "Listen to image description"}
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/90 text-slate-700 shadow-md"
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-white/90 text-[#1e293b] shadow-md"
       onClick={(e) => { e.stopPropagation(); toggleImageAudio(id, src); }}
     >
       {playing ? <IoStopOutline /> : <IoVolumeHighOutline />}
