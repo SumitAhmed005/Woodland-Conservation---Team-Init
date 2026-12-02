@@ -1,9 +1,8 @@
 {
-  "name": "conservation-area",
+  "name": "woodland-conservation",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "framer-motion": "^12.23.24",
     "leaflet": "^1.9.4",
     "microsoft-cognitiveservices-speech-sdk": "^1.47.0",
     "openmeteo": "^1.2.2",

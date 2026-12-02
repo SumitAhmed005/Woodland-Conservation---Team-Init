@@ -15,10 +15,10 @@ import { IoClose, IoWarningOutline } from "react-icons/io5";
 import Footer from "../layout/Footer";
 import { useLanguage } from "../locales/LanguageContext";
 import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
-import appleTreesImage from "../assets/Shop/Appletrees.jpg";
-import pinCherryImage from "../assets/Shop/Pin Cherry.jpg";
+import appleTreesImage from "../assets/ecologyimages/Appletrees.jpg";
+import pinCherryImage from "../assets/ecologyimages/Pin Cherry.jpg";
 import jamsImage from "../assets/Shop/Jams.jpg";
-import wildPearTreeImage from "../assets/Shop/wild pear tree.jpg";
+import wildPearTreeImage from "../assets/ecologyimages/wild pear tree.jpg";
 import ImageAudioButton from "../components/ImageAudioButton";
 
 // ============================================================================

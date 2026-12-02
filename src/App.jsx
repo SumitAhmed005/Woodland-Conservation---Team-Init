@@ -12,6 +12,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 // Layout (shown on every page)
 import Navigation from "./layout/Navigation";
+import MicNotice from "./layout/MicNotice";
 
 // Pages
 import Homepage from "./pages/Homepage";
@@ -84,6 +85,7 @@ function App() {
                 height: "calc(var(--nav-height, 5rem) + 1rem)",
               }}
             />
+            <MicNotice />
             <main className="flex flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-12">
               <Routes>
                 {/* Map page uses FullBleedGlass to allow edge-to-edge map display */}

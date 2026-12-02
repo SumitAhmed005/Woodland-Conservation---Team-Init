@@ -447,5 +447,9 @@
       "thunderstorm": "orage",
       "cloudy": "nuageux"
     }
+  },
+  "micNotice": {
+    "text": "Les traductions en mi'kmaw arrivent bientôt. Nous travaillons avec la communauté pour bien les faire. Pour l'instant, les pages s'affichent en anglais.",
+    "switch": "Passer à l'anglais"
   }
 }

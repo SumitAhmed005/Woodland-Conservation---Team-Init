@@ -2,9 +2,25 @@
 
 **Team Init · CSCI 3428 Software Engineering · Saint Mary's University · Fall 2026**
 
-A website for the St. Margaret's Bay Area Woodland Conservation Site (71 St. Pauls Lane, French Village, NS). It shares the woodland's history and ecology, and guides visitors around the trail with an interactive map.
+The website for the French Village Conservation Woodland, 27 acres of protected forest and wetland behind St. Paul's Anglican Church at 71 St. Pauls Lane, French Village, Nova Scotia.
 
-Built on the code base from Group 26G (AAADM-conservation), which we're extending this term.
+Visitors can explore the woodland's history and ecology, follow the 1 km trail on an interactive map with GPS, and listen to narration, in **English, French and Mi'kmaq**.
+
+---
+
+## ✨ Features
+
+| Feature | What it does |
+|---|---|
+| **Three languages** | Switch between English, French and Mi'kmaq from the nav bar. The choice is remembered. Mi'kmaq content is added only as it is provided by the community. Until then, a notice explains this and pages fall back to English. |
+| **Image audio** | Every photo has a play button that reads its description aloud in English or French |
+| **Interactive trail map** | All 8 trail stops, woodland areas, GPS "you are here", and Talking Trees audio when you're within 3 m of a stop |
+| **Ecology guide** | 35 local species (flora, fauna, fungi) with photos and a category filter |
+| **Light and dark modes** | Follow the client's guidelines: black text in light mode, pale yellow in dark, Calibri, no bold, one consistent button colour |
+| **Live weather** | Current conditions at the woodland, from Open-Meteo (no API key) |
+| **Responsive** | Works on phones, tablets, laptops and large monitors |
+
+**Pages:** Home · About · Map · Ecology · Gallery · Natural Burial · Shop · Contact
 
 ---
 
@@ -22,18 +38,18 @@ Built on the code base from Group 26G (AAADM-conservation), which we're extendin
 
 ## 🛠 Tech Stack
 
-- **React 18** + **Vite** for the site
-- **Tailwind CSS** for styling, including dark mode
-- **React Router** for page navigation
-- **Leaflet** for the trail map
-- **Open-Meteo** for the weather widget (no key needed)
+- **React 18** + **Vite**
+- **Tailwind CSS** (theme and client colour rules in `tailwind.config.js`)
+- **React Router** for pages
+- **Leaflet** / **React Leaflet** for the trail map
+- **Open-Meteo** for weather
 - **Cypress** for end-to-end and component tests
 
 ---
 
 ## 🚀 Getting Started
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need **Node.js 22** or newer.
 
 ```bash
 git clone https://github.com/SumitAhmed005/Woodland-Conservation---Team-Init.git
@@ -46,9 +62,11 @@ Then open **http://localhost:5173**.
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Runs the site locally |
-| `npm run build` | Builds the site for the server |
-| `npm run cypress:open` | Opens Cypress to run tests |
+| `npm run dev` | Runs the site locally, reloading as you edit |
+| `npm run build` | Builds the site into `dist/` for the server |
+| `npm run preview` | Serves the built site locally to check it before deploying |
+| `npm run cypress:open` | Opens Cypress to run tests one by one |
+| `npm run cypress:run` | Runs every test in the terminal |
 
 > Always run commands from **inside the project folder**, never from your home folder.
 
@@ -58,49 +76,63 @@ Then open **http://localhost:5173**.
 
 ```
 src/
-├── App.jsx              Page routes (which URL shows which page)
-├── main.jsx             Starting point of the app
-├── index.css            Global styles
+├── App.jsx                Page routes (which URL shows which page)
+├── main.jsx               Starting point: wraps the app in the language system
+├── index.css              Global styles
 │
-├── appearance/          🌗 Dark and light theme
-│   ├── useDarkMode.js       Theme switch logic (remembers the visitor's choice)
-│   ├── theme.css            Text colour for each mode, font, no bold
-│   ├── GlassPanels.jsx      Frosted-glass panels around each page
-│   └── backgrounds/         darkmode.jpg, lightmode.jpg
+├── locales/               🌐 Languages
+│   ├── LanguageContext.jsx    Current language + the t("key") function
+│   ├── en.json                All English text
+│   ├── fr.json                All French text
+│   └── mic.json               Mi'kmaq text (filled in as content is provided)
 │
-├── layout/              🧭 Shown on every page
-│   ├── Navigation.jsx       Nav bar and dark mode toggle button
+├── appearance/            🌗 Light and dark modes
+│   ├── useDarkMode.js         Mode switch, remembered between visits
+│   ├── theme.css              Text colours and rules from the client guidelines
+│   ├── GlassPanels.jsx        Frosted-glass panels around each page
+│   └── backgrounds/           Light and dark background images
+│
+├── layout/                🧭 On every page
+│   ├── Navigation.jsx         Nav bar, "More" menu, language and mode switches
+│   ├── MicNotice.jsx          "Mi'kmaq coming soon" notice
 │   └── Footer.jsx
 │
-├── pages/               📄 One file per page
-│   ├── Homepage.jsx         /
-│   ├── About.jsx            /about
-│   ├── Gallery.jsx          /gallery
-│   ├── Ecology.jsx          /ecology
-│   ├── Contact.jsx          /contact
-│   ├── Sitemap.jsx          /sitemap (trail map)
-│   ├── NaturalBurial.jsx    /natural-burial
-│   └── Shop.jsx             /shop
+├── pages/                 📄 One file per page
+│   ├── Homepage.jsx           /
+│   ├── About.jsx              /about
+│   ├── Sitemap.jsx            /sitemap (trail map)
+│   ├── Ecology.jsx            /ecology
+│   ├── Gallery.jsx            /gallery
+│   ├── NaturalBurial.jsx      /natural-burial
+│   ├── Shop.jsx               /shop
+│   └── Contact.jsx            /contact
 │
-├── widgets/             ⛅ Small pieces used inside pages
+├── components/
+│   └── ImageAudioButton.jsx   Play button on each photo
+├── widgets/
 │   └── WeatherWidget.jsx
-│
-├── data/                🗂 Content stored as data
-│   ├── ecologydata.json     Species list for the Ecology page
-│   └── map.json             Trail map spots, areas and GPS settings
-│
 ├── utils/
-│   └── geo.js               GPS distance helper
-│
-└── assets/              🖼 Images used in pages (about/, ecologyimages/, Shop/)
+│   ├── imageAudioPlayer.js    Plays photo audio, one clip at a time
+│   └── geo.js                 GPS distance helpers for the map
+├── data/
+│   ├── ecologydata.json       Species list
+│   ├── imageAudio.json        Which audio file goes with which photo
+│   └── map.json               Trail stops, areas, GPS settings
+└── assets/                🖼 Images used in pages
 
 public/
-├── audio/               🔊 Trail audio clips
-└── images/, icons, logo
+├── audio/images/en|fr/    🔊 Photo audio (one MP3 per photo, per language)
+└── images/
+
+scripts/
+└── makeImageAudio.mjs     Generates the photo audio files
+
+narration/
+└── script-template.md     How narration recordings are written and recorded
 
 cypress/
-├── e2e/                 🧪 Full-page tests
-└── component/           🧪 Tests for single components
+├── e2e/                   🧪 Full-page tests
+└── component/             🧪 Tests for single components
 ```
 
 ---
@@ -109,43 +141,131 @@ cypress/
 
 | I want to change… | Go to |
 |---|---|
-| Dark / light theme | `src/appearance/` |
-| Text colour in light / dark mode | `src/appearance/theme.css` |
-| Button / accent colour (one blue, no red or green) | `tailwind.config.js` |
-| The toggle button | `src/layout/Navigation.jsx` |
-| Nav bar links | `src/layout/Navigation.jsx` |
-| Footer | `src/layout/Footer.jsx` |
-| A page's content | `src/pages/<PageName>.jsx` |
-| Add a new page | New file in `src/pages/`, then add a route in `src/App.jsx` |
-| Species on the Ecology page | `src/data/ecologydata.json` |
-| Trail map spots | `src/data/map.json` |
-| Weather widget | `src/widgets/WeatherWidget.jsx` |
-| Trail audio | `public/audio/` |
-| Page images | `src/assets/` |
+| Any text on the site | `src/locales/en.json` and `fr.json` |
+| A page's layout | `src/pages/<PageName>.jsx` |
+| Nav bar links or the "More" menu | `src/layout/Navigation.jsx` |
+| Colours, fonts, light/dark mode | `src/appearance/` and `tailwind.config.js` |
+| Trail stops on the map | `src/data/map.json` (+ names in `map.pois` in the language files) |
+| Species on the Ecology page | `src/data/ecologydata.json` (+ French names in `ecology.species`) |
+| Photo audio | `src/data/imageAudio.json` and `public/audio/images/<language>/` |
+| Add a new page | New file in `src/pages/`, then add a route in `src/App.jsx` and a link in `Navigation.jsx` |
+
+---
+
+## 🌐 Adding or Changing Text
+
+All text lives in the language files. Never type text straight into a page.
+
+**1. Add the English and French** under the same key in both files:
+
+```json
+// en.json
+"shop": { "title": "Shop" }
+
+// fr.json
+"shop": { "title": "Boutique" }
+```
+
+**2. Use it in the page:**
+
+```jsx
+import { useLanguage } from "../locales/LanguageContext";
+
+const { t } = useLanguage();
+<h1>{t("shop.title")}</h1>
+```
+
+**Rules:**
+- Every key in `en.json` must also exist in `fr.json`.
+- If a key is missing in French or Mi'kmaq, the English text is shown instead, so the page never breaks.
+- **Mi'kmaq content is never machine-translated.** It comes from the community through the client, and only approved content goes into `mic.json`.
+- If you see a key like `home.title` on screen instead of text, that key is missing or misspelled in `en.json`.
+
+---
+
+## 🔊 Audio
+
+**Photo audio** (done)
+- Each photo has a play button (`ImageAudioButton`) that reads its description.
+- Files live in `public/audio/images/en/` and `public/audio/images/fr/`, with the **same filename** in both.
+- `src/data/imageAudio.json` links each photo to its file. The French file is picked automatically when French is selected.
+- To regenerate files, see `scripts/makeImageAudio.mjs`.
+
+**Page narration** (in progress)
+- Recorded narration for each page will go in `public/audio/en/` and `public/audio/fr/`.
+- Follow `narration/script-template.md` for voice, pace and pauses.
+
+---
+
+## 🎨 Client Design Rules
+
+From the client's Woodland Guidelines, built into the theme:
+- **Font:** Calibri (Carlito as a free look-alike), single spaced, larger sizes
+- **Never bold**
+- **Light mode:** black text. **Dark mode:** pale yellow text.
+- **No red, green or neon.** All buttons use one calm blue.
+
+The theme already maps older green and red classes to the blue. For new code, use `accent-*` classes (for example `bg-accent-600`).
 
 ---
 
 ## 🧪 Testing
-
-Tests live in `cypress/`. Name new test files after what they test, for example `cypress/e2e/language.cy.js`.
 
 ```bash
 npm run dev            # in one terminal
 npm run cypress:open   # in another
 ```
 
+- Full-page tests go in `cypress/e2e/`, single-component tests in `cypress/component/`.
+- Name files after what they test, for example `language.cy.js` or `display-modes.cy.js`.
+
 ---
 
-## 🔒 Rules
+## 🖥 Deploying to ugdev
 
-- **Never commit `.env`** or any API keys. `.gitignore` already blocks it, so keep it that way.
-- **Don't push `node_modules`.** Everyone rebuilds it with `npm install`.
-- Pull before you start working: `git pull`
-- Write clear commit messages: `git commit -m "Add language toggle to nav bar"`
-- **Jira:** Task type only, one person per task, no subtasks. Last line of the description shows who did it and how long, like `Sumit: 2 hours`.
+The site runs on `ugdev.cs-smu.ca`, port **5727**: http://ugdev.cs-smu.ca:5727
+
+**First time** (logged in to the team account):
+
+```bash
+nvm use 22
+git clone https://github.com/SumitAhmed005/Woodland-Conservation---Team-Init.git ~/woodland
+cd ~/woodland
+CYPRESS_INSTALL_BINARY=0 npm install
+npm run build
+nohup npx vite preview --host --port 5727 --strictPort > ~/woodland.log 2>&1 &
+echo $! > ~/woodland.pid
+```
+
+**Updating after new changes on main:**
+
+```bash
+cd ~/woodland
+kill $(cat ~/woodland.pid)
+git pull
+CYPRESS_INSTALL_BINARY=0 npm install
+npm run build
+nohup npx vite preview --host --port 5727 --strictPort > ~/woodland.log 2>&1 &
+echo $! > ~/woodland.pid
+```
+
+Server login details are shared privately within the team and are **never committed to this repo**.
+
+---
+
+## 🤝 Team Workflow
+
+- **Pull before you start:** `git checkout main` then `git pull`
+- **Work on a branch:** `git checkout -b your-name/feature`
+- **Open a pull request** into `main`, and have a teammate review it before merging
+- **Clear commit messages:** `git commit -m "Add language toggle to nav bar"`
+- **Never commit** `.env` files, API keys, passwords or `node_modules`
+- **Jira:** Task type only, one person per task, no subtasks. The last line of the description shows who did it and how long, for example `Sumit: 2 hours`.
 
 ---
 
 ## 🙏 Credits
 
-Original code base by **Group 26G** (AAADM-conservation), CSCI 3428 Fall 2025. Restructured and extended by Team Init.
+- Built on the original code base by **Group 26G** (AAADM-conservation), CSCI 3428 Fall 2025, and extended by Team Init.
+- Species information from *Natural History of the French Village Conservation Woodland* (Patriquin et al., 2021).
+- Map data © OpenStreetMap contributors · Weather data by Open-Meteo.

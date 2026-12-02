@@ -410,5 +410,9 @@
       "thunderstorm": "thunderstorm",
       "cloudy": "cloudy"
     }
+  },
+  "micNotice": {
+    "text": "Mi'kmaw translations are coming soon. We're working with the community to get them right. For now, pages show in English.",
+    "switch": "Switch to English"
   }
 }
