@@ -3,16 +3,16 @@
  * File: Gallery.jsx
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected all text to translations
+ * Modified by: Jazrel Bueno (Team Init) 2026 Fall - Integrated prerecorded narration
  * Description: Photo gallery component displaying conservation area images with
- * upload functionality and Azure text-to-speech for accessibility.
+ * upload functionality and prerecorded audio narration for accessibility.
  * ================================================================================
  */
 
-import React, { useState, useRef, useEffect } from 'react';
-import { IoClose, IoWarningOutline } from "react-icons/io5";
+import React, { useState } from 'react';
 import Footer from "../layout/Footer";
 import { useLanguage } from "../locales/LanguageContext";
-import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
+import NarrationButton from "../components/NarrationButton";
 
 // ============================================================================
 // Constants
@@ -81,7 +81,7 @@ const Gallery = () => {
   // ============================================================================
   // State Management
   // ============================================================================
-  
+
   // Gallery images - initialized with default images, can be extended with uploads
   const [images, setImages] = useState([
     { src: image1, name: 'Image 1' },
@@ -95,137 +95,12 @@ const Gallery = () => {
     { src: image9, name: 'Image 9' },
   ]);
 
-  // Text-to-speech state
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  // Store alert message for API key configuration errors
-  const [alertMessage, setAlertMessage] = useState(null);
+  // Error messages shown after a rejected upload
   const [uploadErrors, setUploadErrors] = useState([]);
-  const synthesizerRef = useRef(null);
-  const playerRef = useRef(null);
-
-  // ============================================================================
-  // Azure Text-to-Speech Initialization
-  // ============================================================================
-  
-  /**
-   * Initialize Azure Speech SDK on component mount
-   * Only initializes if API keys are present
-   */
-  useEffect(() => {
-    try {
-      const speechKey = import.meta.env.VITE_AZURE_SPEECH_KEY;
-      const speechRegion = import.meta.env.VITE_AZURE_REGION;
-
-      // Silently fail if keys missing - error shown when user clicks play
-      if (!speechKey || !speechRegion) {
-        return;
-      }
-
-      const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(
-        speechKey,
-        speechRegion
-      );
-      speechConfig.speechSynthesisVoiceName = "en-US-JennyNeural";
-
-      const player = new SpeechSDK.SpeakerAudioDestination();
-      const audioConfig = SpeechSDK.AudioConfig.fromSpeakerOutput(player);
-
-      const synthesizer = new SpeechSDK.SpeechSynthesizer(
-        speechConfig,
-        audioConfig
-      );
-
-      synthesizerRef.current = synthesizer;
-      playerRef.current = player;
-
-      return () => {
-        if (synthesizerRef.current) synthesizerRef.current.close();
-        synthesizerRef.current = null;
-        playerRef.current = null;
-      };
-    } catch (error) {
-      // Silently fail on initialization error - error shown when user clicks play
-      console.error('Failed to initialize Azure Speech SDK:', error);
-    }
-  }, []); // Initialize once on mount
 
   // ============================================================================
   // Event Handlers
   // ============================================================================
-  
-  /**
-   * Play header audio narration with error handling
-   */
-  const playHeaderAudio = () => {
-    try {
-      const speechKey = import.meta.env.VITE_AZURE_SPEECH_KEY;
-      const speechRegion = import.meta.env.VITE_AZURE_REGION;
-
-      // ============================================================================
-      // TODO: REMOVE THIS SECTION ONCE API KEYS ARE CONFIGURED
-      // This alert check can be removed after VITE_AZURE_SPEECH_KEY and VITE_AZURE_REGION
-      // are properly set in environment variables (Netlify/Azure dashboard or .env file)
-      // ============================================================================
-      // Check if keys are missing or contain placeholder values
-      const hasPlaceholderKeys = !speechKey || !speechRegion || 
-        speechKey.toLowerCase().includes('keyhere') || 
-        speechKey.toLowerCase().includes('your_azure') ||
-        speechRegion.toLowerCase().includes('regionhere') ||
-        speechRegion.toLowerCase().includes('your_azure');
-      
-      if (hasPlaceholderKeys) {
-        setAlertMessage(t("audio.keysMissing"));
-        setTimeout(() => setAlertMessage(null), 10000);
-        return;
-      }
-      // ============================================================================
-      // END OF SECTION TO REMOVE ONCE API KEYS ARE CONFIGURED
-      // ============================================================================
-
-      const synthesizer = synthesizerRef.current;
-      const player = playerRef.current;
-      // Verify synthesizer was initialized successfully
-      if (!synthesizer) {
-        setAlertMessage(t("audio.notInitialized"));
-        setTimeout(() => setAlertMessage(null), 8000);
-        return;
-      }
-
-      const text = 
-        "Enchanting Forest Gallery. Discover the breathtaking beauty of forests and serene landscapes. " +
-        "Feel free to add your favorite photos to enrich this gallery.";
-
-      if (player) player.resume();
-
-      setIsSpeaking(true);
-      synthesizer.speakTextAsync(
-        text,
-        () => setIsSpeaking(false),
-        (err) => {
-          console.error("Speech error:", err);
-          // Show alert immediately when WebSocket/API error occurs
-          setAlertMessage(t("audio.playFailed"));
-          setTimeout(() => setAlertMessage(null), 10000);
-          setIsSpeaking(false);
-        }
-      );
-    } catch (error) {
-      console.error("Error playing audio:", error);
-      setAlertMessage(t("audio.genericError"));
-      setTimeout(() => setAlertMessage(null), 8000);
-    }
-  };
-
-  /**
-   * Stop audio playback immediately by pausing player
-   */
-  const stopHeaderAudio = () => {
-    const player = playerRef.current;
-
-    if (player) player.pause();
-
-    setIsSpeaking(false);
-  };
 
   // 📸 Handle Image Upload
  const handleImageUpload = async (event) => {
@@ -271,24 +146,6 @@ const Gallery = () => {
       {/* HEADER */}
       <header className={`${glassPanel} flex flex-col gap-5 md:flex-row md:items-center md:justify-between`}>
         <div className="space-y-2 pt-1">
-          {/* Display alert when API keys are missing or errors occur */}
-          {alertMessage && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-400/50 bg-amber-50/90 p-3 text-xs text-amber-800 dark:border-amber-500/50 dark:bg-amber-900/90 dark:text-amber-200">
-              <IoWarningOutline className="mt-0.5 h-4 w-4 flex-shrink-0" />
-              <div className="flex-1">
-                <p className="font-medium">{t("audio.keysRequiredTitle")}</p>
-                <p className="mt-1">{alertMessage}</p>
-                <p className="mt-2 text-xs">{t("audio.configureHint")}</p>
-              </div>
-              <button
-                onClick={() => setAlertMessage(null)}
-                className="flex-shrink-0 text-amber-600 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-200"
-                aria-label={t("audio.dismiss")}
-              >
-                <IoClose className="h-4 w-4" />
-              </button>
-            </div>
-          )}
           <div>
             <h1 className="text-2xl font-semibold md:text-3xl">
               {t("gallery.title")}
@@ -299,19 +156,7 @@ const Gallery = () => {
 
             {/* AUDIO BUTTONS */}
             <div className="flex gap-3 mt-4">
-              <button
-                onClick={playHeaderAudio}
-                className="px-4 py-2 rounded-full bg-emerald-600 text-white text-sm font-medium shadow hover:bg-emerald-700"
-              >
-                {t("audio.play")}
-              </button>
-
-              <button
-                onClick={stopHeaderAudio}
-                className="px-4 py-2 rounded-full bg-red-600 text-white text-sm font-medium shadow hover:bg-red-700"
-              >
-                {t("audio.stop")}
-              </button>
+              <NarrationButton filename="gallery-intro.mp3" />
             </div>
           </div>
         </div>

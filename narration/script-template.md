@@ -253,4 +253,3 @@ Mi'kmaq recordings will be added once approved content is provided by the client
 - [ ] Playback starts within two seconds.
 
 - [ ] Audio does not overlap with another recording.
-

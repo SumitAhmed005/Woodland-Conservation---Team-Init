@@ -1,3 +1,5 @@
+import { playAudio, stopAudio } from "./audioController";
+
 const player = typeof Audio !== "undefined" ? new Audio() : null;
 let activeId = null;
 const listeners = new Set();
@@ -8,8 +10,7 @@ export const getActiveId = () => activeId;
 
 export function stopImageAudio() {
   if (!player) return;
-  player.pause();
-  player.currentTime = 0;
+  stopAudio(player);
   activeId = null;
   notify();
 }
@@ -17,11 +18,17 @@ export function stopImageAudio() {
 export function toggleImageAudio(id, src) {
   if (!player) return;
   if (activeId === id) { stopImageAudio(); return; }
-  player.pause();
+
+  stopImageAudio();
   player.src = src;
+
+  const playback = playAudio(player, () => {
+    activeId = null;
+    notify();
+  });
+
   activeId = id;
   notify();
-  player.play().catch(() => stopImageAudio());
 }
 
 if (player) player.addEventListener("ended", stopImageAudio);

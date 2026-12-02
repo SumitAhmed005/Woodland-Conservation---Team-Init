@@ -68,15 +68,7 @@
   },
   "audio": {
     "play": "Écouter",
-    "stop": "Arrêter",
-    "keysRequiredTitle": "Clés API Azure requises",
-    "keysMissing": "Les clés de l'API Azure Speech sont manquantes ou invalides. Veuillez mettre à jour VITE_AZURE_SPEECH_KEY et VITE_AZURE_REGION avec des clés valides dans vos variables d'environnement (tableau de bord Netlify/Azure) ou dans le fichier .env pour le développement local.",
-    "notInitialized": "La synthèse vocale n'est pas initialisée. Veuillez configurer les clés API Azure et actualiser la page.",
-    "playFailed": "Impossible de lire l'audio. Vos clés de l'API Azure Speech sont peut-être invalides ou manquantes. Veuillez mettre à jour VITE_AZURE_SPEECH_KEY et VITE_AZURE_REGION avec des clés valides dans vos variables d'environnement (tableau de bord Netlify/Azure) ou dans le fichier .env.",
-    "genericError": "Une erreur s'est produite lors de la lecture de l'audio. Veuillez mettre à jour vos clés de l'API Azure Speech.",
-    "configureHint": "Configurez-les dans les variables d'environnement Netlify/Azure ou créez un fichier .env pour le développement local.",
-    "dismiss": "Fermer",
-    "playSection": "Écouter cette section"
+    "stop": "Arrêter"
   },
   "footer": {
     "planTitle": "Planifiez votre visite",

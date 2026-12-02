@@ -26,6 +26,7 @@ import "leaflet/dist/leaflet.css";
 
 import mapData from "../data/map.json";
 import { useLanguage } from "../locales/LanguageContext";
+import { playAudio, stopAudio } from "../utils/audioController";
 import {
   pointInPolygon,
   distanceToPolygonMeters,
@@ -463,14 +464,19 @@ export default function Sitemap() {
   const audioRef = useRef(null);
 
   useEffect(() => {
-    audioRef.current = new Audio();
-    const onEnded = () => setIsPlaying(false);
-    audioRef.current.addEventListener("ended", onEnded);
+    const audio = new Audio();
+    audioRef.current = audio;
+
+    const onEnded = () => {
+      stopAudio(audio);
+      setIsPlaying(false);
+    };
+
+    audio.addEventListener("ended", onEnded);
+
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.removeEventListener("ended", onEnded);
-      }
+      audio.removeEventListener("ended", onEnded);
+      stopAudio(audio);
       audioRef.current = null;
     };
   }, []);
@@ -494,21 +500,20 @@ export default function Sitemap() {
     return () => clearInterval(id);
   }, [watching, userPos, pois]);
 
-  const handlePlayPoiAudio = () => {
+  const handlePlayPoiAudio = async () => {
     if (!closestPoi3m?.poi?.audioSrc || !audioRef.current) return;
+
+    const audio = audioRef.current;
+
     try {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      audioRef.current.src = closestPoi3m.poi.audioSrc;
-      const p = audioRef.current.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => setIsPlaying(true)).catch((e) => {
-          console.warn("Audio play blocked/failed:", e);
-          setIsPlaying(false);
-        });
-      } else {
-        setIsPlaying(true);
-      }
+      stopAudio(audio);
+      audio.src = closestPoi3m.poi.audioSrc;
+
+      setIsPlaying(true);
+
+      await playAudio(audio, () => {
+        setIsPlaying(false);
+      });
     } catch (e) {
       console.warn("Audio error:", e);
       setIsPlaying(false);
@@ -517,8 +522,7 @@ export default function Sitemap() {
 
   const handleStopAudio = () => {
     if (!audioRef.current) return;
-    audioRef.current.pause();
-    audioRef.current.currentTime = 0;
+    stopAudio(audioRef.current);
     setIsPlaying(false);
   };
 

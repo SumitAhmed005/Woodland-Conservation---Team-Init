@@ -3,12 +3,13 @@
  * File: Contact.jsx
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected all text to translations
+ * Modified by: Jazrel Bueno (Team Init) 2026 Fall - Integrated prerecorded narration
  * Description: Contact page with form, address information, and social media links.
- * Includes Azure text-to-speech for header narration and accessibility.
+ * Includes prerecorded audio narration for accessibility.
  * ================================================================================
  */
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import {
   FaPhone,
   FaEnvelope,
@@ -17,10 +18,9 @@ import {
   FaInstagram,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
-import { IoClose, IoWarningOutline } from "react-icons/io5";
 import Footer from "../layout/Footer";
 import { useLanguage } from "../locales/LanguageContext";
-import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
+import NarrationButton from "../components/NarrationButton";
 
 // ============================================================================
 // Contact Component
@@ -35,7 +35,7 @@ const Contact = () => {
   // ============================================================================
   // State Management
   // ============================================================================
-  
+
   // Selected contact reason from dropdown
   const [contactReason, setContactReason] = useState("");
 
@@ -43,139 +43,10 @@ const Contact = () => {
   const glassPanel =
     "rounded-3xl border border-white/40 bg-white/60 p-6 shadow-lg shadow-slate-900/10 backdrop-blur-2xl transition-colors duration-300 dark:border-slate-700/60 dark:bg-slate-900/55";
 
-  // Text-to-speech state and refs
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [alertMessage, setAlertMessage] = useState(null);
-  const synthesizerRef = useRef(null);
-  const playerRef = useRef(null);
-
-  // ============================================================================
-  // Azure Text-to-Speech Initialization
-  // ============================================================================
-  
-  /**
-   * Initialize Azure Speech SDK on component mount
-   * Only initializes if API keys are present
-   */
-  useEffect(() => {
-    try {
-      const speechKey = import.meta.env.VITE_AZURE_SPEECH_KEY;
-      const speechRegion = import.meta.env.VITE_AZURE_REGION;
-
-      // Silently fail if keys missing - error shown when user clicks play
-      if (!speechKey || !speechRegion) {
-        return;
-      }
-
-      const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(
-        speechKey,
-        speechRegion
-      );
-      speechConfig.speechSynthesisVoiceName = "en-US-JennyNeural";
-
-      const player = new SpeechSDK.SpeakerAudioDestination();
-      const audioConfig = SpeechSDK.AudioConfig.fromSpeakerOutput(player);
-
-      const synthesizer = new SpeechSDK.SpeechSynthesizer(
-        speechConfig,
-        audioConfig
-      );
-
-      synthesizerRef.current = synthesizer;
-      playerRef.current = player;
-    } catch (error) {
-      console.error("Failed to initialize Azure Speech:", error);
-    }
-
-    return () => {
-      if (synthesizerRef.current) synthesizerRef.current.close();
-      synthesizerRef.current = null;
-      playerRef.current = null;
-    };
-  }, []); // Initialize once on mount
-
-  // ============================================================================
-  // Event Handlers
-  // ============================================================================
-  
-  /**
-   * Play header audio narration with error handling
-   * Displays alert if API keys are missing or initialization failed
-   */
-  const playHeaderAudio = () => {
-    try {
-      const speechKey = import.meta.env.VITE_AZURE_SPEECH_KEY;
-      const speechRegion = import.meta.env.VITE_AZURE_REGION;
-
-      // ============================================================================
-      // TODO: REMOVE THIS SECTION ONCE API KEYS ARE CONFIGURED
-      // This alert check can be removed after VITE_AZURE_SPEECH_KEY and VITE_AZURE_REGION
-      // are properly set in environment variables (Netlify/Azure dashboard or .env file)
-      // ============================================================================
-      // Check if keys are missing or contain placeholder values
-      const hasPlaceholderKeys = !speechKey || !speechRegion || 
-        speechKey.toLowerCase().includes('keyhere') || 
-        speechKey.toLowerCase().includes('your_azure') ||
-        speechRegion.toLowerCase().includes('regionhere') ||
-        speechRegion.toLowerCase().includes('your_azure');
-      
-      if (hasPlaceholderKeys) {
-        setAlertMessage(t("audio.keysMissing"));
-        setTimeout(() => setAlertMessage(null), 10000);
-        return;
-      }
-      // ============================================================================
-      // END OF SECTION TO REMOVE ONCE API KEYS ARE CONFIGURED
-      // ============================================================================
-
-      const synthesizer = synthesizerRef.current;
-      const player = playerRef.current;
-      if (!synthesizer) {
-        setAlertMessage(t("audio.notInitialized"));
-        setTimeout(() => setAlertMessage(null), 8000);
-        return;
-      }
-
-      const text =
-        "Get in touch. We would love to hear from you. " +
-        "Use the form below or connect with us through our social channels " +
-        "to share feedback, volunteer, or plan a visit.";
-
-      if (player) {
-        player.resume();
-      }
-
-      setIsSpeaking(true);
-      synthesizer.speakTextAsync(
-        text,
-        () => setIsSpeaking(false),
-        (err) => {
-          console.error("Speech error:", err);
-          // Show alert immediately when WebSocket/API error occurs
-          setAlertMessage(t("audio.playFailed"));
-          setTimeout(() => setAlertMessage(null), 10000);
-          setIsSpeaking(false);
-        }
-      );
-    } catch (error) {
-      console.error("Error playing audio:", error);
-      setAlertMessage(t("audio.genericError"));
-      setTimeout(() => setAlertMessage(null), 8000);
-    }
-  };
-
-  const stopHeaderAudio = () => {
-    const player = playerRef.current;
-
-    if (player) player.pause();
-
-    setIsSpeaking(false);
-  };
-
   // ============================================================================
   // Render
   // ============================================================================
-  
+
   return (
     <div className="flex flex-col gap-8 text-slate-800 dark:text-slate-100">
       <header className={`${glassPanel} flex flex-col gap-5 md:flex-row md:items-center md:justify-between`}>
@@ -187,38 +58,8 @@ const Contact = () => {
 
           {/* AUDIO BUTTONS */}
           <div className="space-y-2 mt-4">
-            {alertMessage && (
-              <div className="flex items-start gap-2 rounded-lg border border-amber-400/50 bg-amber-50/90 p-3 text-xs text-amber-800 dark:border-amber-500/50 dark:bg-amber-900/90 dark:text-amber-200">
-                <IoWarningOutline className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                <div className="flex-1">
-                  <p className="font-medium">{t("audio.keysRequiredTitle")}</p>
-                  <p className="mt-1">{alertMessage}</p>
-                  <p className="mt-2 text-xs">{t("audio.configureHint")}</p>
-                </div>
-                <button
-                  onClick={() => setAlertMessage(null)}
-                  className="flex-shrink-0 text-amber-600 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-200"
-                  aria-label={t("audio.dismiss")}
-                >
-                  <IoClose className="h-4 w-4" />
-                </button>
-              </div>
-            )}
             <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={playHeaderAudio}
-                className="px-4 py-2 rounded-full bg-emerald-600 text-white text-sm font-medium shadow hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-              >
-                {t("audio.play")}
-              </button>
-              <button
-                type="button"
-                onClick={stopHeaderAudio}
-                className="px-4 py-2 rounded-full bg-red-600 text-white text-sm font-medium shadow hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
-              >
-                {t("audio.stop")}
-              </button>
+              <NarrationButton filename="contact-intro.mp3" />
             </div>
           </div>
         </div>
@@ -332,6 +173,7 @@ const Contact = () => {
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             {t("contact.followBody")}
           </p>
+
           <div className="mt-4 flex gap-4">
             {[
               { icon: <FaFacebook />, href: "https://facebook.com", label: "Facebook" },
