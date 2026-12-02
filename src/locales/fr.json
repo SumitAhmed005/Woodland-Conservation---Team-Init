@@ -1,5 +1,7 @@
 {
   "nav": {
+    "switchToLight": "Passer au mode clair",
+    "switchToDark": "Passer au mode sombre",
     "siteName": "Woodland Conservation",
     "siteNameShort": "Woodland",
     "logoAlt": "Logo de Woodland Conservation",

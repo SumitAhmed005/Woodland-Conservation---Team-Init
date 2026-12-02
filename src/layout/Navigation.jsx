@@ -184,7 +184,9 @@ const Navigation = ({ toggleDarkMode, dark }) => {
               <button
                 onClick={toggleDarkMode}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/70 text-xl text-amber-500 shadow-md shadow-slate-900/10 backdrop-blur-xl transition hover:bg-white/90 dark:border-slate-600/60 dark:bg-slate-800/70 sm:h-12 sm:w-12 sm:text-2xl"
-                aria-label={t("nav.toggleDark")}
+                aria-label={dark ? t("nav.switchToLight") : t("nav.switchToDark")}
+                aria-pressed={dark}
+                title={dark ? t("nav.switchToLight") : t("nav.switchToDark")}
               >
                 {dark ? <IoSunny /> : <IoMoon />}
               </button>

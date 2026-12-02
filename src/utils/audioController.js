@@ -8,18 +8,30 @@
  */
 
 let activeAudio = null;
+let activeStopCallback = null;
+let playbackRequest = 0;
 
 // Stop the currently playing audio
 export function stopCurrentAudio() {
   if (activeAudio) {
-    activeAudio.pause();
-    activeAudio.currentTime = 0;
+    const audio = activeAudio;
+    const onStop = activeStopCallback;
+
     activeAudio = null;
+    activeStopCallback = null;
+    playbackRequest++;
+
+    audio.pause();
+    audio.currentTime = 0;
+
+    if (typeof onStop === "function") {
+      onStop();
+    }
   }
 }
 
 // Play a recording and stop any previous recording
-export async function playAudio(audio) {
+export async function playAudio(audio, onStop = null) {
   if (!audio) return false;
 
   const startTime = performance.now();
@@ -27,11 +39,16 @@ export async function playAudio(audio) {
   stopCurrentAudio();
 
   activeAudio = audio;
+  activeStopCallback = onStop;
+
+  const request = ++playbackRequest;
 
   try {
     await audio.play();
 
-    if (activeAudio !== audio) return false;
+    if (activeAudio !== audio || request !== playbackRequest) {
+      return false;
+    }
 
     const playbackTime = performance.now() - startTime;
 
@@ -44,11 +61,11 @@ export async function playAudio(audio) {
 
     return true;
   } catch (error) {
-    if (activeAudio === audio) {
-      activeAudio = null;
+    if (activeAudio === audio && request === playbackRequest) {
+      stopCurrentAudio();
+      console.error("Audio playback failed:", error);
     }
 
-    console.error("Audio playback failed:", error);
     return false;
   }
 }
@@ -57,10 +74,10 @@ export async function playAudio(audio) {
 export function stopAudio(audio) {
   if (!audio) return;
 
-  audio.pause();
-  audio.currentTime = 0;
-
   if (activeAudio === audio) {
-    activeAudio = null;
+    stopCurrentAudio();
+  } else {
+    audio.pause();
+    audio.currentTime = 0;
   }
 }

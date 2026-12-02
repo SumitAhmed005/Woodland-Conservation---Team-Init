@@ -13,6 +13,7 @@ import { LanguageProvider } from "./locales/LanguageContext";
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
+import './appearance/theme.css'; // light/dark text rules (client guidelines)
 import App from './App';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

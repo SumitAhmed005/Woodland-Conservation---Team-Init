@@ -17,6 +17,7 @@ import { FaTree, FaCamera, FaMapMarkedAlt } from "react-icons/fa";
 import { BsArrowRightCircle, BsArrowUpRight } from "react-icons/bs";
 import Footer from "../layout/Footer";
 import NarrationButton from "../components/NarrationButton";
+import ImageAudioButton from "../components/ImageAudioButton";
 
 // ============================================================================
 // Constants & Configuration
@@ -112,7 +113,12 @@ const Homepage = () => {
         </div>
         <div className="flex items-center gap-4 md:flex-col">
           <figure className="mt-4 w-full overflow-hidden rounded-2xl border border-white/40 shadow-inner shadow-slate-900/10 dark:border-slate-700/60 md:mt-0 md:w-60 lg:w-72">
-            <img src={bannerImage} alt={t("home.bannerAlt")} className="h-full w-full object-cover" />
+            <img src={bannerImage} alt="Trail canopy" className="h-full w-full object-cover" />
+              <div className="relative">
+              <div className="absolute bottom-3 right-3 z-20">
+              <ImageAudioButton id="home-banner" />
+              </div>
+              </div>
           </figure>
         </div>
       </header>
@@ -120,7 +126,7 @@ const Homepage = () => {
       <section className="grid gap-4 md:grid-cols-3">
         {coreTiles.map(({ id, icon, to }) => (
           <article key={id} className={`${glassPanel} flex flex-col gap-4`}>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/40 bg-white/40 shadow-inner shadow-slate-900/10 dark:border-slate-500/40 dark:bg-slate-900/40">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/40 bg-white/40 shadow-inner shadow-slate-900/5 dark:border-slate-500/40 dark:bg-slate-900/40">
               {icon}
             </div>
             <div className="space-y-2">

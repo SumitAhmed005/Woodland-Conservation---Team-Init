@@ -8,3 +8,5 @@ yarn-error.log*
 nohup.out
 .env
 .env.local
+image-audio-scripts.csv
+tts/
