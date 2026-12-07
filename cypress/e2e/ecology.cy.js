@@ -10,8 +10,7 @@ describe('Ecology page', () => {
     ).should('exist');
 
     // Audio buttons
-    cy.contains('Play Audio').should('exist');
-    cy.contains('Stop Audio').should('exist');
+    cy.contains('button', 'Listen').should('exist');
 
     // Filter + results panel
     cy.contains('Category').should('exist');
@@ -27,7 +26,7 @@ describe('Ecology page', () => {
     // Click on a specific category button.
     // Your labels are "All", plus capitalized keys from ecologydata.json
     // (likely "Flora", "Fauna", "Fungi"). Adjust text here if needed.
-    cy.contains('button', 'Flora').click({ force: true });
+    cy.contains('button', 'Flora').click();
 
     // After filtering, we still expect some cards
     cy.contains('View photo').should('exist');
