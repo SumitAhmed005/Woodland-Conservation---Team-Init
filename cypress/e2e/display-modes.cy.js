@@ -59,10 +59,13 @@ describe('Display modes (light and dark)', () => {
 
   it('uses exactly the same colour for the Play and Stop buttons', () => {
     cy.visit('/');
-    cy.contains('button', 'Play Audio')
-      .invoke('css', 'background-color')
-      .then((playColour) => {
-        cy.contains('button', 'Stop Audio').should('have.css', 'background-color', playColour);
-      });
-  });
+     cy.contains('button', 'Listen')
+    .invoke('css', 'background-color')
+    .then((playColour) => {
+      cy.contains('button', 'Listen').click();
+
+      cy.contains('button', 'Stop')
+        .should('have.css', 'background-color', playColour);
+    });
+    });
 });
