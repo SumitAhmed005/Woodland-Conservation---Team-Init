@@ -461,36 +461,64 @@ export default function Sitemap({ dark = false }) {
   // Store watchPosition ID for cleanup
   const watchIdRef = useRef(null);
 
+  // Re-checks the position every few seconds, as a backup for phones and browsers
+  // that don't report every move to watchPosition
+  const pollRef = useRef(null);
+
   const startWatch = () => {
     if (!("geolocation" in navigator)) {
       console.warn("Geolocation not available.");
       return;
     }
-    if (watchIdRef.current) return;
-    const id = navigator.geolocation.watchPosition(
-      (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setUserPos({ lat: latitude, lng: longitude });
-      },
-      (err) => {
-        console.warn("Geolocation error:", err);
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
-    );
-    watchIdRef.current = id;
+    // Pressing Locate again restarts tracking instead of being ignored
+    if (watchIdRef.current != null) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+    }
+    if (pollRef.current) clearInterval(pollRef.current);
+
+    const onPosition = (pos) => {
+      const { latitude, longitude } = pos.coords;
+      setUserPos((prev) =>
+        prev && prev.lat === latitude && prev.lng === longitude
+          ? prev
+          : { lat: latitude, lng: longitude }
+      );
+    };
+    const onError = (err) => {
+      console.warn("Geolocation error:", err);
+    };
+    const options = { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 };
+
+    watchIdRef.current = navigator.geolocation.watchPosition(onPosition, onError, options);
+    navigator.geolocation.getCurrentPosition(onPosition, onError, options);
+    pollRef.current = setInterval(() => {
+      navigator.geolocation.getCurrentPosition(onPosition, onError, options);
+    }, 5000);
     setWatching(true);
   };
 
+
   const stopWatch = () => {
-    if (watchIdRef.current && navigator.geolocation.clearWatch) {
+    if (watchIdRef.current != null && navigator.geolocation.clearWatch) {
       navigator.geolocation.clearWatch(watchIdRef.current);
     }
     watchIdRef.current = null;
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = null;
     setWatching(false);
     setUserPos(null);
     setClosestPoi3m(null);
     setNearTree(null);
   };
+  // Stop GPS tracking when the visitor leaves the map page
+  useEffect(
+    () => () => {
+      if (watchIdRef.current != null) navigator.geolocation?.clearWatch(watchIdRef.current);
+      if (pollRef.current) clearInterval(pollRef.current);
+    },
+    []
+  );
+
 
   /* ------- Talking Trees (3 m / 15 s) ------- */
   const [closestPoi3m, setClosestPoi3m] = useState(null);
