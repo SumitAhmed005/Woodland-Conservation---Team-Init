@@ -111,7 +111,19 @@
     },
     "directTitle": "Coordonnées",
     "followTitle": "Suivez-nous",
-    "followBody": "Rejoignez notre communauté en ligne pour suivre les événements, les journées de bénévolat et les nouvelles du sentier."
+    "followBody": "Rejoignez notre communauté en ligne pour suivre les événements, les journées de bénévolat et les nouvelles du sentier.",
+    "errors": {
+      "nameRequired": "Veuillez entrer votre nom.",
+      "nameLength": "Votre nom doit compter de 2 à 80 caractères.",
+      "nameInvalid": "Veuillez utiliser seulement des lettres dans votre nom.",
+      "emailRequired": "Veuillez entrer votre adresse courriel.",
+      "emailInvalid": "Veuillez entrer une adresse courriel valide, comme nom@exemple.com.",
+      "reasonRequired": "Veuillez choisir la raison de votre message.",
+      "messageRequired": "Veuillez écrire un message.",
+      "messageShort": "Votre message doit compter au moins 10 caractères.",
+      "messageLong": "Votre message doit compter 1000 caractères ou moins.",
+      "tooSoon": "Vous venez d'envoyer un message. Veuillez attendre une minute avant d'en envoyer un autre."
+    }
   },
   "gallery": {
     "title": "Galerie de la forêt enchantée",
@@ -373,7 +385,7 @@
     "siteBorderTooltip": "Limite du site du boisé",
     "audioAvailable": "🔊 Audio disponible",
     "youAreHere": "Vous êtes ici",
-    "moveCloser": "Approchez-vous d'un arbre parlant (à moins de 3 m) pour activer l'audio.",
+    "moveCloser": "Approchez-vous d'un arrêt du sentier (à moins de 3 m) pour en savoir plus.",
     "playAudio": "▶ Écouter",
     "stopAudio": "■ Arrêter",
     "mapLegend": "Légende de la carte",
@@ -443,5 +455,53 @@
   "micNotice": {
     "text": "Les traductions en mi'kmaw arrivent bientôt. Nous travaillons avec la communauté pour bien les faire. Pour l'instant, les pages s'affichent en anglais.",
     "switch": "Passer à l'anglais"
+  },
+  "talkingTrees": {
+    "tab": "Arbres parlants",
+    "eyebrow": "Arbre parlant",
+    "close": "Fermer",
+    "stamps": "Timbres",
+    "stampEarned": "Timbre obtenu",
+    "found": "trouvé",
+    "notFound": "pas encore trouvé",
+    "allFound": "Vous avez trouvé les 5 arbres parlants !",
+    "reset": "Recommencer",
+    "hint": "Approchez-vous d'un repère d'arbre, ou scannez le code QR sur son panneau, pour entendre son histoire et obtenir son timbre.",
+    "walkCloser": "Approchez-vous d'un repère d'arbre pour entendre son histoire.",
+    "legendTitle": "Arbres parlants",
+    "legendFound": "Timbre obtenu",
+    "legendNotFound": "Pas encore trouvé",
+    "trees": {
+      "yellow-birch": {
+        "name": "Bouleau jaune",
+        "latin": "Betula alleghaniensis",
+        "story": "Je suis un bouleau jaune, et cette partie du boisé porte le nom d'arbres comme moi. Regardez mon écorce : elle se détache en minces boucles dorées, comme des rubans. Si vous grattez une jeune brindille, vous sentirez une odeur de thé des bois. Mes minuscules graines germent souvent sur de vieux troncs et souches couverts de mousse, si bien que certains d'entre nous finissent perchés sur leurs racines, comme sur des échasses. Nous pouvons vivre bien plus de cent ans, et les peuplements de bouleaux jaunes côtiers comme celui-ci sont une grande raison pour laquelle ce terrain est protégé."
+      },
+      "red-maple": {
+        "name": "Érable rouge",
+        "latin": "Acer rubrum",
+        "story": "Je suis un érable rouge, et je suis rouge en toute saison. Au début du printemps, mes petites fleurs rouges s'ouvrent avant mes feuilles ; en été, mes tiges de feuilles sont rouges ; en automne, mes feuilles deviennent écarlates et orangées. J'aime avoir les pieds dans l'eau, alors vous trouverez beaucoup d'entre nous près de la zone humide, mais je pousse aussi sur un sol sec. Les abeilles se nourrissent de mes fleurs hâtives quand presque rien d'autre ne fleurit, et ma sève peut être bouillie pour faire du sirop, tout comme celle de mon cousin l'érable à sucre."
+      },
+      "black-spruce": {
+        "name": "Épinette noire",
+        "latin": "Picea mariana",
+        "story": "Je suis une épinette noire, un conifère robuste des sols froids et humides. Mes aiguilles sont courtes et bleu-vert, et mes petits cônes peuvent rester sur mes branches pendant des années. Là où mes branches les plus basses touchent la mousse humide, elles peuvent prendre racine et devenir de nouveaux arbres ; c'est pourquoi les épinettes poussent souvent en petites familles. Partout au Canada atlantique, on mâchait autrefois ma sève durcie, la gomme d'épinette, et les oiseaux s'abritent dans mes branches touffues tout l'hiver."
+      },
+      "white-pine": {
+        "name": "Pin blanc",
+        "latin": "Pinus strobus",
+        "story": "Je suis un pin blanc, le plus grand arbre des forêts de l'Est. Comptez mes aiguilles : elles poussent en faisceaux de cinq, longues et douces. Autrefois, les pins les plus droits étaient réservés aux navires de la Marine royale, car nos troncs faisaient des mâts parfaits. Aujourd'hui, j'abrite des hiboux, des écureuils et des oiseaux chanteurs, et mes graines les nourrissent pendant l'hiver. Un jour de vent, écoutez sous mes branches : elles font un doux bruissement, comme la mer."
+      },
+      "apple-tree": {
+        "name": "Pommier",
+        "latin": "Malus domestica",
+        "story": "Je suis un pommier. Je ne viens pas de cette forêt, mais je fais partie de son histoire. Des colons européens ont apporté les pommiers en Nouvelle-Écosse, et les familles nous plantaient près de leurs maisons et de leurs fermes. Les vieilles fondations de la ferme, sur ce terrain, rappellent les gens qui ont vécu ici. Chaque automne, mes fruits nourrissent encore les cerfs, les oiseaux et les visiteurs, et la cueillette des pommes est l'une des façons dont le boisé partage sa récolte avec la communauté."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Nous n'avons pas trouvé cette page. Le lien est peut-être mal écrit, ou la page a été déplacée.",
+    "home": "Retour à la page d'accueil"
   }
 }

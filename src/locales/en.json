@@ -111,7 +111,19 @@
     },
     "directTitle": "Direct contacts",
     "followTitle": "Follow us",
-    "followBody": "Join our community online for event updates, volunteer days, and trail highlights."
+    "followBody": "Join our community online for event updates, volunteer days, and trail highlights.",
+    "errors": {
+      "nameRequired": "Please enter your name.",
+      "nameLength": "Your name should be 2 to 80 characters.",
+      "nameInvalid": "Please use letters only in your name.",
+      "emailRequired": "Please enter your email address.",
+      "emailInvalid": "Please enter a valid email address, like name@example.com.",
+      "reasonRequired": "Please choose a reason for contacting us.",
+      "messageRequired": "Please write a message.",
+      "messageShort": "Your message should be at least 10 characters.",
+      "messageLong": "Your message should be 1000 characters or less.",
+      "tooSoon": "You just sent a message. Please wait a minute before sending another."
+    }
   },
   "gallery": {
     "title": "Enchanting Forest Gallery",
@@ -336,7 +348,7 @@
     "siteBorderTooltip": "Woodland Site Border",
     "audioAvailable": "🔊 Audio available",
     "youAreHere": "You are here",
-    "moveCloser": "Move closer to a Talking Tree (within 3 m) to enable audio.",
+    "moveCloser": "Move closer to a trail stop (within 3 m) to hear about it.",
     "playAudio": "▶ Play Audio",
     "stopAudio": "■ Stop",
     "mapLegend": "Map Legend",
@@ -406,5 +418,53 @@
   "micNotice": {
     "text": "Mi'kmaw translations are coming soon. We're working with the community to get them right. For now, pages show in English.",
     "switch": "Switch to English"
+  },
+  "talkingTrees": {
+    "tab": "Talking Trees",
+    "eyebrow": "Talking Tree",
+    "close": "Close",
+    "stamps": "Stamps",
+    "stampEarned": "Stamp collected",
+    "found": "found",
+    "notFound": "not found yet",
+    "allFound": "You found all 5 Talking Trees!",
+    "reset": "Start over",
+    "hint": "Walk up to a tree marker, or scan the QR code on its sign, to hear its story and collect its stamp.",
+    "walkCloser": "Walk closer to a tree marker to hear its story.",
+    "legendTitle": "Talking Trees",
+    "legendFound": "Stamp collected",
+    "legendNotFound": "Not found yet",
+    "trees": {
+      "yellow-birch": {
+        "name": "Yellow Birch",
+        "latin": "Betula alleghaniensis",
+        "story": "I am a yellow birch, and this stretch of the woodland is named after trees like me. Look at my bark: it peels in thin golden curls, like ribbons. Scratch a young twig and you will smell wintergreen. My tiny seeds often sprout on old mossy logs and stumps, so some of us end up standing on our roots as if on stilts. We can live for well over a hundred years, and stands of coastal yellow birch like this one are a big part of why this land is protected."
+      },
+      "red-maple": {
+        "name": "Red Maple",
+        "latin": "Acer rubrum",
+        "story": "I am a red maple, and I am red in every season. In early spring my small red flowers open before my leaves; in summer my leaf stems are red; in fall my leaves turn scarlet and orange. I am happy with my feet wet, so you will find many of us near the wetland, but I grow on dry ground too. Bees feed on my early flowers when little else is blooming, and my sap can be boiled into syrup, just like my cousin the sugar maple."
+      },
+      "black-spruce": {
+        "name": "Black Spruce",
+        "latin": "Picea mariana",
+        "story": "I am a black spruce, a tough evergreen of cold, wet ground. My needles are short and blue-green, and my small cones can stay on my branches for years. Where my lowest branches touch the damp moss, they can put down roots and grow into new trees, so spruces often stand together in little families. People across Atlantic Canada once chewed my hardened sap as spruce gum, and birds shelter in my thick branches all winter long."
+      },
+      "white-pine": {
+        "name": "White Pine",
+        "latin": "Pinus strobus",
+        "story": "I am an eastern white pine, the tallest tree of these eastern forests. Count my needles: they grow in bundles of five, soft and long. Long ago, the straightest pines were marked for the ships of the Royal Navy, because our trunks made perfect masts. Today I give shelter to owls, squirrels and songbirds, and my seeds feed them through the winter. If you stand under me on a windy day, listen: my branches make a soft rushing sound, like the sea."
+      },
+      "apple-tree": {
+        "name": "Apple Tree",
+        "latin": "Malus domestica",
+        "story": "I am an apple tree, and I am not from this forest, but I belong to its story. Apple trees like me were brought to Nova Scotia by European settlers, and families planted us near their homes and farms. The old farmhouse foundation on this land is a reminder of the people who lived here. Every fall my fruit still feeds deer, birds and visitors, and apple picking is one of the ways the woodland shares its harvest with the community today."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "We couldn't find that page. The link may be mistyped, or the page may have moved.",
+    "home": "Back to the home page"
   }
 }

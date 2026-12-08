@@ -1,3 +1,5 @@
-# https://www.robotstxt.org/robotstxt.html
+# Everything on this site may be read by search engines and AI tools
 User-agent: *
-Disallow:
+Allow: /
+
+Sitemap: http://ugdev.cs-smu.ca:5727/sitemap.xml

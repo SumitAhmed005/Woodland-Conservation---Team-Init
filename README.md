@@ -4,7 +4,7 @@
 
 The website for the French Village Conservation Woodland, 27 acres of protected forest and wetland behind St. Paul's Anglican Church at 71 St. Pauls Lane, French Village, Nova Scotia.
 
-Visitors can explore the woodland's history and ecology, follow the 1 km trail on an interactive map with GPS, and listen to narration, in **English, French and Mi'kmaq**.
+Visitors can explore the woodland's history and ecology, follow the 1 km trail and meet the Talking Trees on an interactive map with GPS and QR codes, and listen to narration, in **English, French and Mi'kmaq**.
 
 ---
 
@@ -14,11 +14,14 @@ Visitors can explore the woodland's history and ecology, follow the 1 km trail o
 |---|---|
 | **Three languages** | Switch between English, French and Mi'kmaq from the nav bar. The choice is remembered. Mi'kmaq content is added only as it is provided by the community. Until then, a notice explains this and pages fall back to English. |
 | **Image audio** | Every photo has a play button that reads its description aloud in English or French |
-| **Interactive trail map** | All 8 trail stops, woodland areas, GPS "you are here", and Talking Trees audio when you're within 3 m of a stop |
+| **Interactive trail map** | All 8 trail stops, woodland areas, GPS "you are here", and each stop's audio when you're within 3 m of it |
+| **Talking Trees** | Their own map view: 5 trees near the trail. Walk within 10 m (GPS) or scan a tree's QR code and its card pops up with a photo, its story and Play/Stop. Each tree found earns a stamp. The overview shows the trail stops and the trees together |
 | **Ecology guide** | 35 local species (flora, fauna, fungi) with photos and a category filter |
 | **Light and dark modes** | Follow the client's guidelines: black text in light mode, pale yellow in dark, Calibri, no bold, one consistent button colour |
 | **Live weather** | Current conditions at the woodland, from Open-Meteo (no API key) |
 | **Responsive** | Works on phones, tablets, laptops and large monitors |
+| **Secure by default** | Contact form checks and cleans every field, blocks bots and repeat sending; gallery uploads are checked and cleaned; the built site sends a Content Security Policy |
+| **Easy to find** | Page titles in the current language, a page description and preview tags, `sitemap.xml`, `robots.txt` and `llms.txt` for search engines and AI tools |
 
 **Pages:** Home · About · Map · Ecology · Gallery · Natural Burial · Shop · Contact
 
@@ -97,10 +100,15 @@ src/
 │   ├── MicNotice.jsx          "Mi'kmaq coming soon" notice
 │   └── Footer.jsx
 │
+├── talkingTrees/          🌳 Talking Trees
+│   ├── TreeCard.jsx           Pop-up card: photo, story, Play/Stop
+│   ├── StampsPanel.jsx        The stamps game
+│   └── useTreeStamps.js       Saves which trees were found
+│
 ├── pages/                 📄 One file per page
 │   ├── Homepage.jsx           /
 │   ├── About.jsx              /about
-│   ├── Sitemap.jsx            /sitemap (trail map)
+│   ├── Sitemap.jsx            /sitemap (map + Talking Trees)
 │   ├── Ecology.jsx            /ecology
 │   ├── Gallery.jsx            /gallery
 │   ├── NaturalBurial.jsx      /natural-burial
@@ -117,7 +125,8 @@ src/
 ├── data/
 │   ├── ecologydata.json       Species list
 │   ├── imageAudio.json        Which audio file goes with which photo
-│   └── map.json               Trail stops, areas, GPS settings
+│   ├── map.json               Trail stops, areas, GPS settings
+│   └── talkingTrees.json      Talking Trees: positions, photos, audio files
 └── assets/                🖼 Images used in pages
 
 public/
@@ -146,6 +155,8 @@ cypress/
 | Nav bar links or the "More" menu | `src/layout/Navigation.jsx` |
 | Colours, fonts, light/dark mode | `src/appearance/` and `tailwind.config.js` |
 | Trail stops on the map | `src/data/map.json` (+ names in `map.pois` in the language files) |
+| Talking Trees | `src/data/talkingTrees.json` (+ names and stories in `talkingTrees.trees` in the language files, audio in `public/audio/<language>/trees/`) |
+| Talking Trees QR codes | `node scripts/makeTreeQrCodes.mjs` → printable sheet at `/qr/index.html` |
 | Species on the Ecology page | `src/data/ecologydata.json` (+ French names in `ecology.species`) |
 | Photo audio | `src/data/imageAudio.json` and `public/audio/images/<language>/` |
 | Add a new page | New file in `src/pages/`, then add a route in `src/App.jsx` and a link in `Navigation.jsx` |
@@ -191,6 +202,10 @@ const { t } = useLanguage();
 - `src/data/imageAudio.json` links each photo to its file. The French file is picked automatically when French is selected.
 - To regenerate files, see `scripts/makeImageAudio.mjs`.
 
+**Talking Trees audio**
+- One recording per tree, per language: `public/audio/en/trees/` and `public/audio/fr/trees/` (file names are listed in the README inside each folder).
+- Until a file is added, the tree card's Listen button says the recording is unavailable.
+
 **Page narration** (in progress)
 - Recorded narration for each page will go in `public/audio/en/` and `public/audio/fr/`.
 - Follow `narration/script-template.md` for voice, pace and pauses.
@@ -206,6 +221,15 @@ From the client's Woodland Guidelines, built into the theme:
 - **No red, green or neon.** All buttons use one calm blue.
 
 The theme already maps older green and red classes to the blue. For new code, use `accent-*` classes (for example `bg-accent-600`).
+
+---
+
+## 🔒 Security
+
+- **Contact form** (`src/utils/contactValidation.js`): required fields, length limits, valid email, letters-only names, invisible characters and `<` `>` removed, a hidden field that catches bots, and one message per minute per browser.
+- **Gallery uploads**: image type, size and file signature checked, photo location data removed, upload limit.
+- **Content Security Policy** (`vite.config.js`): the built site only runs its own scripts and only contacts Open-Meteo, OpenStreetMap tiles and the few photo hosts it uses.
+- No keys or passwords are stored in this repo.
 
 ---
 

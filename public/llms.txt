@@ -1,0 +1,20 @@
+# Woodland Conservation Area
+
+> Website for the French Village Conservation Woodland, 71 St. Pauls Lane, St. Margaret's Bay, Nova Scotia: 27 acres of protected forest and wetland behind St. Paul's Anglican Church, known for its coastal yellow birch. Built by Team Init (CSCI 3428, Saint Mary's University, Fall 2026).
+
+The site is available in English and French (Mi'kmaq translations are being prepared with the community). Every page has recorded audio, every photo has a spoken description, and there are light and dark display modes.
+
+## Pages
+
+- [Home](/): introduction to the woodland, the 1 km trail and key facts
+- [About](/about): how the land was gifted by St. Paul's Anglican Church, a timeline of its protection, stories along the trail, and how to volunteer
+- [Map](/sitemap): map of the site border, the rewilding, yellow birch and wetland areas, the 8 trail stops (each with audio) and the Talking Trees
+- [Ecology](/ecology): 35 species found in St. Margaret's Bay, filtered by flora, fauna and fungi
+- [Gallery](/gallery): community photos of the woodland through the seasons
+- [Natural Burial](/natural-burial): what natural burial is and how it supports conservation
+- [Shop](/shop): seasonal apple, berry and pear picking and homemade jam
+- [Contact](/contact): contact form and direct contacts
+
+## Talking Trees
+
+Five trees near the trail tell their own story: Yellow Birch, Red Maple, Black Spruce, White Pine and an Apple Tree. A visitor's phone opens a tree's story card when they are within 10 metres of it (GPS) or when they scan the QR code on its sign (/sitemap?tree=<id>). Each tree found earns a stamp in a small trail game.

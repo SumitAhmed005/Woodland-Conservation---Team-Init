@@ -3,6 +3,8 @@
  * File: Sitemap.jsx
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected map text, stop names and popups to translations
+ * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Added Talking Trees as their own map view (tree cards,
+ *   stamps game, QR codes), both trail stops and trees on the overview, dark-mode legend and buttons
  * Description: Interactive trail map component with static view, geolocation tracking,
  * proximity-based audio triggers (Talking Trees), and real-time POI detection.
  * Uses Leaflet for map rendering and geospatial utilities for distance calculations.
@@ -25,6 +27,10 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import mapData from "../data/map.json";
+import talkingTreesData from "../data/talkingTrees.json";
+import TreeCard from "../talkingTrees/TreeCard";
+import StampsPanel from "../talkingTrees/StampsPanel";
+import useTreeStamps from "../talkingTrees/useTreeStamps";
 import { useLanguage } from "../locales/LanguageContext";
 import { playAudio, stopAudio } from "../utils/audioController";
 import {
@@ -114,6 +120,7 @@ const ICON_CONFIGS = {
 const VIEW_MODES = {
   OVERVIEW: "overview",
   TRAIL: "trail",
+  TREES: "trees",
 };
 
 // Offset for navigation bar height (prevents map from being hidden behind nav)
@@ -238,6 +245,33 @@ const createCustomIcon = (type) => {
   });
 };
 
+/**
+ * Leaflet icon for a Talking Tree marker. Found trees get a solid blue ring,
+ * trees not found yet get a dashed one (client rule: no red or green).
+ * @param {boolean} found - whether the visitor already has this tree's stamp
+ * @returns {L.DivIcon}
+ */
+const createTreeIcon = (found) =>
+  L.divIcon({
+    className: "custom-div-icon talking-tree-icon",
+    html: `<div style="
+      background-color: ${found ? "#335d8c" : "#ca8a04"};
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px ${found ? "solid" : "dashed"} white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      overflow: hidden;
+    ">
+      <img src="${birchIcon}" alt="" style="width: 26px; height: 26px; object-fit: cover; border-radius: 50%;" />
+    </div>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+  });
+
 /* --------------- Disable Interactions --------------- */
 function DisableInteractions() {
   const map = useMapEvents({});
@@ -285,7 +319,7 @@ function sanitizePolygonCoords(poly) {
  * Features static map view, real-time user tracking, and Talking Trees (3m proximity)
  * @returns {JSX.Element}
  */
-export default function Sitemap() {
+export default function Sitemap({ dark = false }) {
   const { t } = useLanguage();
 
   // Stop names and popup text come from map.pois.<id> in the locale files when available,
@@ -455,6 +489,7 @@ export default function Sitemap() {
     setWatching(false);
     setUserPos(null);
     setClosestPoi3m(null);
+    setNearTree(null);
   };
 
   /* ------- Talking Trees (3 m / 15 s) ------- */
@@ -526,6 +561,68 @@ export default function Sitemap() {
     setIsPlaying(false);
   };
 
+  /* ------- Talking Trees (own view, separate from the trail stops) ------- */
+  const trees = useMemo(() => {
+    const raw = Array.isArray(talkingTreesData?.trees) ? talkingTreesData.trees : [];
+    return raw.filter(
+      (tree) =>
+        typeof tree?.id === "string" &&
+        typeof tree?.lat === "number" &&
+        typeof tree?.lng === "number"
+    );
+  }, []);
+  const treeIds = useMemo(() => trees.map((tree) => tree.id), [trees]);
+  const triggerMeters = Number(talkingTreesData?.triggerMeters) || 10;
+  const treeName = (id) => t(`talkingTrees.trees.${id}.name`);
+
+  // Stamps game: which trees this visitor has found
+  const { stamps, addStamp, resetStamps, hasStamp, allFound } = useTreeStamps(treeIds);
+  // Tree whose card is open (by GPS, QR code, marker or stamp)
+  const [activeTreeId, setActiveTreeId] = useState(null);
+  // Closest tree within range of the visitor's GPS position
+  const [nearTree, setNearTree] = useState(null);
+  // Last tree that GPS opened, so its card doesn't reopen on every GPS update
+  const lastTreeRef = useRef(null);
+  const activeTree = trees.find((tree) => tree.id === activeTreeId) || null;
+
+  // Visitor reached a tree (GPS or QR): open its card and give the stamp
+  const arriveAtTree = (id) => {
+    if (!treeIds.includes(id)) return;
+    setActiveTreeId(id);
+    addStamp(id);
+  };
+
+  // Check the distance to every tree each time the GPS position changes
+  useEffect(() => {
+    if (!watching || !userPos) {
+      setNearTree(null);
+      lastTreeRef.current = null;
+      return;
+    }
+    const res = getClosestPoiWithinRadius(trees, userPos, triggerMeters);
+    setNearTree(res);
+    const id = res?.poi?.id || null;
+    if (id && id !== lastTreeRef.current) {
+      arriveAtTree(id);
+      // Short buzz on phones that support it (Android)
+      if (navigator.vibrate) navigator.vibrate(200);
+    }
+    lastTreeRef.current = id;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watching, userPos, trees, triggerMeters]);
+
+  // QR codes link to /sitemap?tree=<id>: open that tree and give its stamp
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("tree");
+    if (id && treeIds.includes(id)) {
+      setViewMode(VIEW_MODES.TREES);
+      arriveAtTree(id);
+      // Remove ?tree= so a page reload doesn't reopen the card
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /* ------- Inside / Near text ------- */
   const insideMsg = useMemo(() => {
     try {
@@ -564,6 +661,9 @@ export default function Sitemap() {
       const points = displayPois.map((poi) => [poi.lat, poi.lng]);
       return computeBounds(points);
     }
+    if (viewMode === VIEW_MODES.TREES) {
+      return computeBounds(trees.map((tree) => [tree.lat, tree.lng]));
+    }
     const points = [];
     if (Array.isArray(siteBorder) && siteBorder.length) {
       points.push(...siteBorder);
@@ -577,16 +677,15 @@ export default function Sitemap() {
       displayPois.forEach((poi) => points.push([poi.lat, poi.lng]));
     }
     return computeBounds(points);
-  }, [viewMode, displayPois, siteBorder, areas]);
+  }, [viewMode, displayPois, trees, siteBorder, areas]);
 
   const displayCenter = useMemo(() => {
-    if (!displayPois.length) return null;
-    const avgLat =
-      displayPois.reduce((acc, poi) => acc + poi.lat, 0) / displayPois.length;
-    const avgLng =
-      displayPois.reduce((acc, poi) => acc + poi.lng, 0) / displayPois.length;
+    const list = viewMode === VIEW_MODES.TREES ? trees : displayPois;
+    if (!list.length) return null;
+    const avgLat = list.reduce((acc, item) => acc + item.lat, 0) / list.length;
+    const avgLng = list.reduce((acc, item) => acc + item.lng, 0) / list.length;
     return [avgLat, avgLng];
-  }, [displayPois]);
+  }, [displayPois, trees, viewMode]);
 
   const mapHeight = useMemo(() => `calc(100vh - ${NAV_LAYOUT_OFFSET_PX}px)`, []);
   const boundsPadding = useMemo(() => {
@@ -602,8 +701,8 @@ export default function Sitemap() {
         : "bg-white/50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-slate-900/60",
     ].join(" ");
   const overlayButtonStyle = {
-    background: "rgba(255,255,255,0.65)",
-    color: "#0f172a",
+    background: dark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.65)",
+    color: dark ? "#fef3c7" : "#0f172a",
     padding: "8px 18px",
     borderRadius: 9999,
     border: "1px solid rgba(255,255,255,0.5)",
@@ -637,7 +736,8 @@ export default function Sitemap() {
       display: "flex",
       gap: 8,
     };
-  const isTrailMode = viewMode === VIEW_MODES.TRAIL;
+  // Trail and Talking Trees both zoom in on their markers
+  const isTrailMode = viewMode !== VIEW_MODES.OVERVIEW;
   const trailLineCoords = useMemo(() => {
     return TRAIL_POI_IDS.map((id) => {
       const poi = pois.find((p) => p.id === id);
@@ -646,14 +746,23 @@ export default function Sitemap() {
   }, [pois]);
 
   const legendTheme = useMemo(
-    () => ({
-      cardBg: "rgba(255,255,255,0.85)",
-      cardBorder: "1px solid rgba(255,255,255,0.6)",
-      cardShadow: "0 12px 32px rgba(15,23,42,0.15)",
-      textColor: "#0f172a",
-      headerColor: "#0f172a",
-    }),
-    []
+    () =>
+      dark
+        ? {
+            cardBg: "rgba(15,23,42,0.88)",
+            cardBorder: "1px solid rgba(100,116,139,0.45)",
+            cardShadow: "0 12px 32px rgba(0,0,0,0.35)",
+            textColor: "#fef3c7", // pale yellow text in dark mode (client rule)
+            headerColor: "#fef3c7",
+          }
+        : {
+            cardBg: "rgba(255,255,255,0.85)",
+            cardBorder: "1px solid rgba(255,255,255,0.6)",
+            cardShadow: "0 12px 32px rgba(15,23,42,0.15)",
+            textColor: "#0f172a",
+            headerColor: "#0f172a",
+          },
+    [dark]
   );
 
   const mapLegendItems = [
@@ -731,6 +840,13 @@ export default function Sitemap() {
             >
               {t("map.trail")}
             </button>
+            <button
+              type="button"
+              className={modeButtonClass(VIEW_MODES.TREES)}
+              onClick={() => setViewMode(VIEW_MODES.TREES)}
+            >
+              {t("talkingTrees.tab")}
+            </button>
           </div>
         </div>
 
@@ -768,8 +884,8 @@ export default function Sitemap() {
               left: 8,
               top: 56,
               zIndex: 10,
-              background: "rgba(255,255,255,0.55)",
-              color: "#111",
+              background: dark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.55)",
+              color: dark ? "#fef3c7" : "#111",
               padding: 8,
               borderRadius: 10,
               border: "1px solid rgba(255,255,255,0.35)",
@@ -848,7 +964,7 @@ export default function Sitemap() {
           )}
 
           {/* POIs */}
-          {viewMode === VIEW_MODES.TRAIL && displayPois.map((p) => (
+          {viewMode !== VIEW_MODES.TREES && displayPois.map((p) => (
             <Marker
               key={p.id || `${p.lat},${p.lng}`}
               position={[p.lat, p.lng]}
@@ -874,6 +990,22 @@ export default function Sitemap() {
             </Marker>
           ))}
 
+          {/* Talking Trees */}
+          {viewMode !== VIEW_MODES.TRAIL &&
+            trees.map((tree) => (
+              <Marker
+                key={`tree-${tree.id}`}
+                position={[tree.lat, tree.lng]}
+                icon={createTreeIcon(hasStamp(tree.id))}
+                eventHandlers={{ click: () => setActiveTreeId(tree.id) }}
+                title={treeName(tree.id)}
+              >
+                <Tooltip direction="top" offset={[0, -16]}>
+                  {treeName(tree.id)}
+                </Tooltip>
+              </Marker>
+            ))}
+
           {/* User */}
           {userPos && (
             <>
@@ -889,75 +1021,124 @@ export default function Sitemap() {
           )}
         </MapContainer>
 
-        {/* Talking Trees panel */}
-        <div
-          style={{
-            position: "absolute",
-            left: "50%",
-            bottom: isMobile ? 72 : 16,
-            zIndex: 10,
-            transform: "translateX(-50%)",
-            pointerEvents: "none",
-          }}
-        >
+        {/* Trail stops panel (Trail and Overview views) */}
+        {!activeTree && viewMode !== VIEW_MODES.TREES && (
           <div
             style={{
-              background: "rgba(255,255,255,0.48)",
-              backdropFilter: "blur(18px)",
-              padding: 12,
-              borderRadius: 10,
-              border: "1px solid rgba(255,255,255,0.45)",
-              boxShadow: "0 12px 30px rgba(15,23,42,0.2)",
-              pointerEvents: "auto",
+              position: "absolute",
+              left: "50%",
+              bottom: isMobile ? 72 : 16,
+              zIndex: 10,
+              transform: "translateX(-50%)",
+              pointerEvents: "none",
             }}
           >
-            {!closestPoi3m && (
-              <div style={{ fontSize: 14, color: "#111" }}>
-                {t("map.moveCloser")}
-              </div>
-            )}
-            {closestPoi3m && (
-              <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+            <div
+              style={{
+                background: "rgba(255,255,255,0.48)",
+                backdropFilter: "blur(18px)",
+                padding: 12,
+                borderRadius: 10,
+                border: "1px solid rgba(255,255,255,0.45)",
+                boxShadow: "0 12px 30px rgba(15,23,42,0.2)",
+                pointerEvents: "auto",
+              }}
+            >
+              {!closestPoi3m && (
                 <div style={{ fontSize: 14, color: "#111" }}>
-                  <strong>{poiText(closestPoi3m.poi, "name")}</strong>{" "}
-                  <span style={{ color: "#6b7280" }}>
-                    ({closestPoi3m.distance.toFixed(1)} m)
-                  </span>
+                  {t("map.moveCloser")}
                 </div>
-                {!isPlaying ? (
-                  <button
-                    onClick={handlePlayPoiAudio}
-                    style={{
-                      background: "#335d8c", // accent blue, same as every button
-                      color: "#fff",
-                      padding: "6px 12px",
-                      borderRadius: 6,
-                    }}
+              )}
+              {closestPoi3m && (
+                <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                  <div style={{ fontSize: 14, color: "#111" }}>
+                    <strong>{poiText(closestPoi3m.poi, "name")}</strong>{" "}
+                    <span style={{ color: "#6b7280" }}>
+                      ({closestPoi3m.distance.toFixed(1)} m)
+                    </span>
+                  </div>
+                  {!isPlaying ? (
+                    <button
+                      onClick={handlePlayPoiAudio}
+                      style={{
+                        background: "#335d8c", // accent blue, same as every button
+                        color: "#fff",
+                        padding: "6px 12px",
+                        borderRadius: 6,
+                      }}
+                    >
+                      {t("map.playAudio")}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleStopAudio}
+                      style={{
+                        background: "#335d8c", // accent blue, same as every button
+                        color: "#fff",
+                        padding: "6px 12px",
+                        borderRadius: 6,
+                      }}
+                    >
+                      {t("map.stopAudio")}
+                    </button>
+                  )}
+                </div>
+              )}
+              {lastCheckedAt && (
+                <div style={{ marginTop: 4, fontSize: 11, color: "#6b7280" }}>
+                  last check: {lastCheckedAt.toLocaleTimeString()}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Talking Trees: tree card (any view), or the stamps game in the Talking Trees view */}
+        {(activeTree || viewMode === VIEW_MODES.TREES) && (
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: isMobile ? 72 : 16,
+              zIndex: 30,
+              transform: "translateX(-50%)",
+              pointerEvents: "none",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            {activeTree ? (
+              <TreeCard
+                tree={activeTree}
+                stamped={hasStamp(activeTree.id)}
+                onClose={() => setActiveTreeId(null)}
+              />
+            ) : (
+              <>
+                {watching && (
+                  <div
+                    data-testid="tree-distance"
+                    className="pointer-events-auto rounded-full bg-white/90 px-4 py-1.5 text-sm text-slate-900 shadow dark:bg-slate-900/90 dark:text-slate-100"
                   >
-                    {t("map.playAudio")}
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleStopAudio}
-                    style={{
-                      background: "#335d8c", // accent blue, same as every button
-                      color: "#fff",
-                      padding: "6px 12px",
-                      borderRadius: 6,
-                    }}
-                  >
-                    {t("map.stopAudio")}
-                  </button>
+                    {nearTree
+                      ? `${treeName(nearTree.poi.id)} (${nearTree.distance.toFixed(1)} m)`
+                      : t("talkingTrees.walkCloser")}
+                  </div>
                 )}
-              </div>
-            )}
-            {lastCheckedAt && (
-              <div style={{ marginTop: 4, fontSize: 11, color: "#6b7280" }}>
-                last check: {lastCheckedAt.toLocaleTimeString()}
-              </div>
+                <StampsPanel
+                  trees={trees}
+                  hasStamp={hasStamp}
+                  count={stamps.length}
+                  allFound={allFound}
+                  onSelect={(id) => setActiveTreeId(id)}
+                  onReset={resetStamps}
+                />
+              </>
             )}
           </div>
-        </div>
+        )}
 
         {/* Legends */}
         {viewMode === VIEW_MODES.OVERVIEW && (
@@ -1005,6 +1186,7 @@ export default function Sitemap() {
                       height: 3,
                       borderRadius: 999,
                       backgroundColor: item.stroke,
+                      boxShadow: dark ? "0 0 0 1px rgba(255,255,255,0.7)" : "none",
                       display: "inline-block",
                     }}
                   />
@@ -1022,6 +1204,29 @@ export default function Sitemap() {
                 {t(item.label)}
               </div>
             ))}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                marginTop: 4,
+                fontSize: 13,
+                color: legendTheme.textColor,
+              }}
+            >
+              <span
+                style={{
+                  width: 18,
+                  height: 18,
+                  borderRadius: 999,
+                  background: "#ca8a04",
+                  border: "2px dashed #fff",
+                  boxShadow: "0 0 0 1px rgba(0,0,0,0.25)",
+                  display: "inline-block",
+                }}
+              />
+              {t("talkingTrees.legendTitle")}
+            </div>
           </div>
         )}
 
@@ -1065,11 +1270,63 @@ export default function Sitemap() {
                   height: 3,
                   background: "#000",
                   borderRadius: 999,
+                  boxShadow: dark ? "0 0 0 1px rgba(255,255,255,0.7)" : "none",
                   display: "inline-block",
                 }}
               />
               {t("map.mainTrail")}
             </div>
+          </div>
+        )}
+
+        {viewMode === VIEW_MODES.TREES && (
+          <div
+            style={{
+              position: "absolute",
+              right: 12,
+              top: 100,
+              zIndex: 20,
+              padding: "12px 16px",
+              borderRadius: 12,
+              minWidth: 160,
+              background: legendTheme.cardBg,
+              border: legendTheme.cardBorder,
+              boxShadow: legendTheme.cardShadow,
+              color: legendTheme.textColor,
+            }}
+          >
+            <div style={{ marginBottom: 8, fontSize: 14, color: legendTheme.headerColor }}>
+              {t("talkingTrees.legendTitle")}
+            </div>
+            {[
+              { label: "talkingTrees.legendNotFound", color: "#ca8a04", border: "dashed" },
+              { label: "talkingTrees.legendFound", color: "#335d8c", border: "solid" },
+            ].map((item) => (
+              <div
+                key={item.label}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  marginBottom: 6,
+                  fontSize: 13,
+                  color: legendTheme.textColor,
+                }}
+              >
+                <span
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 999,
+                    background: item.color,
+                    border: `2px ${item.border} #fff`,
+                    boxShadow: "0 0 0 1px rgba(0,0,0,0.25)",
+                    display: "inline-block",
+                  }}
+                />
+                {t(item.label)}
+              </div>
+            ))}
           </div>
         )}
 

@@ -2,6 +2,7 @@
  * ================================================================================
  * File: App.jsx
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
+ * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Page titles per page and a page for unknown addresses
  * Description: Main application component that handles routing, dark mode state,
  * and renders all page components with consistent glass morphism styling.
  * ================================================================================
@@ -13,6 +14,8 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 // Layout (shown on every page)
 import Navigation from "./layout/Navigation";
 import MicNotice from "./layout/MicNotice";
+import PageTitle from "./layout/PageTitle";
+import NotFound from "./pages/NotFound";
 
 // Pages
 import Homepage from "./pages/Homepage";
@@ -50,6 +53,7 @@ function App() {
   
   return (
     <Router>
+      <PageTitle />
       <div
         className="relative min-h-screen overflow-hidden text-slate-800 transition-colors duration-500 dark:text-slate-100"
         style={{
@@ -97,6 +101,7 @@ function App() {
                 <Route path="/sitemap" element={<FullBleedGlass><SiteMap dark={dark} /></FullBleedGlass>} />
                 <Route path="/natural-burial" element={<GlassPage><NaturalBurial /></GlassPage>} />
                 <Route path="/shop" element={<GlassPage><Shop /></GlassPage>} />
+                <Route path="*" element={<GlassPage><NotFound /></GlassPage>} />
               </Routes>
             </main>
           </div>

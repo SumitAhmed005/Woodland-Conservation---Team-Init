@@ -1,0 +1,10 @@
+{
+  "triggerMeters": 10,
+  "trees": [
+    {"id": "yellow-birch", "lat": 44.625685, "lng": -63.921941, "photo": "/images/trees/yellow-birch.jpg", "audio": "trees/yellow-birch.mp3"},
+    {"id": "red-maple", "lat": 44.626389, "lng": -63.923728, "photo": "/images/trees/red-maple.jpg", "audio": "trees/red-maple.mp3"},
+    {"id": "black-spruce", "lat": 44.62599, "lng": -63.922552, "photo": "/images/trees/black-spruce.jpg", "audio": "trees/black-spruce.mp3"},
+    {"id": "white-pine", "lat": 44.625296, "lng": -63.921108, "photo": "/images/trees/white-pine.jpg", "audio": "trees/white-pine.mp3"},
+    {"id": "apple-tree", "lat": 44.626268, "lng": -63.922858, "photo": "/images/trees/apple-tree.jpg", "audio": "trees/apple-tree.mp3"}
+  ]
+}
