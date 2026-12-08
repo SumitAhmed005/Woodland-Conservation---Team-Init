@@ -6,7 +6,8 @@
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Added Talking Trees as their own map view (tree cards,
  *   stamps game, QR codes); Overview shows stops and trees, Trail only stops, Talking Trees only
  *   trees; every stop and tree has an EN/FR Listen/Stop button; Locate can be pressed again;
- *   the map can be dragged and zoomed, with a Reset view button
+ *   the map can be dragged and zoomed, with a Reset view button; Overview has its own narration,
+ *   smaller markers, and stop pop-ups open below the marker
  * Description: Interactive trail map component with static view, geolocation tracking,
  * proximity-based audio triggers (Talking Trees), and real-time POI detection.
  * Uses Leaflet for map rendering and geospatial utilities for distance calculations.
@@ -218,17 +219,18 @@ if (L?.Icon?.Default) {
  * @param {string} type - POI type (trailhead, well, farmhouse, etc.)
  * @returns {L.DivIcon} Leaflet divIcon instance
  */
-const createCustomIcon = (type) => {
+const createCustomIcon = (type, size = 32) => {
   const config = ICON_CONFIGS[type] || DEFAULT_ICON_CONFIG;
+  const img = Math.round(size * 0.75);
 
   return L.divIcon({
     className: 'custom-div-icon',
     html: `<div style="
       background-color: ${config.color};
-      width: 32px;
-      height: 32px;
+      width: ${size}px;
+      height: ${size}px;
       border-radius: 50%;
-      border: 3px solid white;
+      border: ${size < 30 ? 2 : 3}px solid white;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -236,14 +238,14 @@ const createCustomIcon = (type) => {
       overflow: hidden;
     ">
       <img src="${config.image}" alt="${type}" style="
-        width: 24px;
-        height: 24px;
+        width: ${img}px;
+        height: ${img}px;
         object-fit: cover;
         border-radius: 50%;
       " />
     </div>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 };
 
@@ -253,25 +255,25 @@ const createCustomIcon = (type) => {
  * @param {boolean} found - whether the visitor already has this tree's stamp
  * @returns {L.DivIcon}
  */
-const createTreeIcon = (found) =>
+const createTreeIcon = (found, size = 36) =>
   L.divIcon({
     className: "custom-div-icon talking-tree-icon",
     html: `<div style="
       background-color: ${found ? "#335d8c" : "#ca8a04"};
-      width: 36px;
-      height: 36px;
+      width: ${size}px;
+      height: ${size}px;
       border-radius: 50%;
-      border: 3px ${found ? "solid" : "dashed"} white;
+      border: ${size < 30 ? 2 : 3}px ${found ? "solid" : "dashed"} white;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 2px 6px rgba(0,0,0,0.35);
       overflow: hidden;
     ">
-      <img src="${birchIcon}" alt="" style="width: 26px; height: 26px; object-fit: cover; border-radius: 50%;" />
+      <img src="${birchIcon}" alt="" style="width: ${Math.round(size * 0.72)}px; height: ${Math.round(size * 0.72)}px; object-fit: cover; border-radius: 50%;" />
     </div>`,
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 
 
@@ -309,6 +311,23 @@ function sanitizePolygonCoords(poly) {
  * Features static map view, real-time user tracking, and Talking Trees (3m proximity)
  * @returns {JSX.Element}
  */
+/**
+ * Open a marker's pop-up below the marker instead of above it, so the
+ * Overview / Trail / Talking Trees buttons at the top never cover it.
+ */
+const openPopupBelow = (e) => {
+  const popup = e.popup;
+  // Wait until React has filled the pop-up so its real height is known
+  requestAnimationFrame(() => {
+    const el = popup.getElement();
+    if (!el || !popup.isOpen()) return;
+    popup.options.offset = L.point(0, el.offsetHeight + 24);
+    popup.update();
+    // Move the map if the pop-up now hangs off the edge
+    if (typeof popup._adjustPan === "function") popup._adjustPan();
+  });
+};
+
 export default function Sitemap() {
   const { t } = useLanguage();
 
@@ -715,6 +734,7 @@ export default function Sitemap() {
     };
   // Trail and Talking Trees both zoom in on their markers
   const isTrailMode = viewMode !== VIEW_MODES.OVERVIEW;
+  const isOverview = viewMode === VIEW_MODES.OVERVIEW;
   const trailLineCoords = useMemo(() => {
     return TRAIL_POI_IDS.map((id) => {
       const poi = pois.find((p) => p.id === id);
@@ -943,9 +963,10 @@ export default function Sitemap() {
             <Marker
               key={p.id || `${p.lat},${p.lng}`}
               position={[p.lat, p.lng]}
-              icon={createCustomIcon(p.type)}
+              icon={createCustomIcon(p.type, isOverview ? 22 : 32)}
+              eventHandlers={{ popupopen: openPopupBelow }}
             >
-              <Popup>
+              <Popup className="popup-below" autoPanPaddingTopLeft={[20, 120]} maxWidth={isMobile ? 230 : 300}>
                 <div style={{ minWidth: '150px' }}>
                   <div style={{ fontWeight: 400, marginBottom: '8px', fontSize: '15px' }}>
                     {poiText(p, "name")}
@@ -971,11 +992,11 @@ export default function Sitemap() {
               <Marker
                 key={`tree-${tree.id}`}
                 position={[tree.lat, tree.lng]}
-                icon={createTreeIcon(hasStamp(tree.id))}
+                icon={createTreeIcon(hasStamp(tree.id), isOverview ? 22 : 36)}
                 eventHandlers={{ click: () => setActiveTreeId(tree.id) }}
                 title={treeName(tree.id)}
               >
-                <Tooltip direction="top" offset={[0, -16]}>
+                <Tooltip direction="bottom" offset={[0, 14]}>
                   {treeName(tree.id)}
                 </Tooltip>
               </Marker>
@@ -995,6 +1016,21 @@ export default function Sitemap() {
             </>
           )}
         </MapContainer>
+
+        {/* Overview narration: explains what the Overview map shows */}
+        {isOverview && (
+          <div
+            data-testid="overview-listen"
+            style={{
+              position: "absolute",
+              left: 12,
+              top: isMobile ? 100 : 64,
+              zIndex: 20,
+            }}
+          >
+            <NarrationButton filename="map-overview.mp3" />
+          </div>
+        )}
 
         {/* Bottom of the map: tree card, or the stamps game and/or the trail stop panel */}
         <div

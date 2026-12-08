@@ -30,4 +30,12 @@ a {
 .leaflet-container .leaflet-interactive:focus {
   outline: none;
   box-shadow: none;
-}
+}
+/* Map pop-ups that open below their marker: point the little arrow up */
+.popup-below .leaflet-popup-tip-container {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  margin-left: -20px;
+  transform: rotate(180deg);
+}
