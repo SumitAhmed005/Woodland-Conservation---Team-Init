@@ -4,7 +4,7 @@
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected map text, stop names and popups to translations
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Added Talking Trees as their own map view (tree cards,
- *   stamps game, QR codes), both trail stops and trees on the overview, dark-mode legend and buttons
+ *   stamps game, QR codes), trees shown on the overview; Locate can be pressed again
  * Description: Interactive trail map component with static view, geolocation tracking,
  * proximity-based audio triggers (Talking Trees), and real-time POI detection.
  * Uses Leaflet for map rendering and geospatial utilities for distance calculations.
@@ -319,7 +319,7 @@ function sanitizePolygonCoords(poly) {
  * Features static map view, real-time user tracking, and Talking Trees (3m proximity)
  * @returns {JSX.Element}
  */
-export default function Sitemap({ dark = false }) {
+export default function Sitemap() {
   const { t } = useLanguage();
 
   // Stop names and popup text come from map.pois.<id> in the locale files when available,
@@ -729,8 +729,8 @@ export default function Sitemap({ dark = false }) {
         : "bg-white/50 dark:bg-slate-900/40 text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-slate-900/60",
     ].join(" ");
   const overlayButtonStyle = {
-    background: dark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.65)",
-    color: dark ? "#fef3c7" : "#0f172a",
+    background: "rgba(255,255,255,0.65)",
+    color: "#0f172a",
     padding: "8px 18px",
     borderRadius: 9999,
     border: "1px solid rgba(255,255,255,0.5)",
@@ -774,23 +774,14 @@ export default function Sitemap({ dark = false }) {
   }, [pois]);
 
   const legendTheme = useMemo(
-    () =>
-      dark
-        ? {
-            cardBg: "rgba(15,23,42,0.88)",
-            cardBorder: "1px solid rgba(100,116,139,0.45)",
-            cardShadow: "0 12px 32px rgba(0,0,0,0.35)",
-            textColor: "#fef3c7", // pale yellow text in dark mode (client rule)
-            headerColor: "#fef3c7",
-          }
-        : {
-            cardBg: "rgba(255,255,255,0.85)",
-            cardBorder: "1px solid rgba(255,255,255,0.6)",
-            cardShadow: "0 12px 32px rgba(15,23,42,0.15)",
-            textColor: "#0f172a",
-            headerColor: "#0f172a",
-          },
-    [dark]
+    () => ({
+      cardBg: "rgba(255,255,255,0.85)",
+      cardBorder: "1px solid rgba(255,255,255,0.6)",
+      cardShadow: "0 12px 32px rgba(15,23,42,0.15)",
+      textColor: "#0f172a",
+      headerColor: "#0f172a",
+    }),
+    []
   );
 
   const mapLegendItems = [
@@ -912,8 +903,8 @@ export default function Sitemap({ dark = false }) {
               left: 8,
               top: 56,
               zIndex: 10,
-              background: dark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.55)",
-              color: dark ? "#fef3c7" : "#111",
+              background: "rgba(255,255,255,0.55)",
+              color: "#111",
               padding: 8,
               borderRadius: 10,
               border: "1px solid rgba(255,255,255,0.35)",
@@ -992,7 +983,7 @@ export default function Sitemap({ dark = false }) {
           )}
 
           {/* POIs */}
-          {viewMode !== VIEW_MODES.TREES && displayPois.map((p) => (
+          {viewMode === VIEW_MODES.TRAIL && displayPois.map((p) => (
             <Marker
               key={p.id || `${p.lat},${p.lng}`}
               position={[p.lat, p.lng]}
@@ -1214,7 +1205,6 @@ export default function Sitemap({ dark = false }) {
                       height: 3,
                       borderRadius: 999,
                       backgroundColor: item.stroke,
-                      boxShadow: dark ? "0 0 0 1px rgba(255,255,255,0.7)" : "none",
                       display: "inline-block",
                     }}
                   />
@@ -1298,7 +1288,6 @@ export default function Sitemap({ dark = false }) {
                   height: 3,
                   background: "#000",
                   borderRadius: 999,
-                  boxShadow: dark ? "0 0 0 1px rgba(255,255,255,0.7)" : "none",
                   display: "inline-block",
                 }}
               />
