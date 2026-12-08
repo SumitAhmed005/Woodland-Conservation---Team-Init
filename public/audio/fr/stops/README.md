@@ -1,9 +1,8 @@
 # Trail stop audio (French)
 
-Put the French recording for each trail stop here, with the same file name as the
-English one in `public/audio/en/stops/`. The Listen button on the map picks the file
-up automatically; until it exists, French visitors see "L'enregistrement audio est
-actuellement indisponible".
+The French recording for each trail stop, with the same file name as the English one
+in `public/audio/en/stops/`. The Listen button on the map plays the file for the
+current language. To re-record a stop, replace its file with one of the same name.
 
 | Stop | File name |
 |---|---|
