@@ -1,8 +1,8 @@
 # Talking Trees audio (en)
 
-Put the recorded story for each tree here. The Listen button on each tree card
-picks the file up automatically; until the file exists it shows
-"Audio recording is currently unavailable".
+The recorded story for each tree. The Listen button on each tree card plays the
+file for the current language. To re-record a tree, replace its file with one of
+the same name.
 
 | Tree | File name | Text to record |
 |---|---|---|
