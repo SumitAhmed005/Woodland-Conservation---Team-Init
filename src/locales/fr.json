@@ -430,7 +430,10 @@
         "clickText": "Labyrinthe : un labyrinthe est un chemin sinueux que l'on suit jusqu'au centre pour trouver le calme."
       }
     },
-    "trailStops": "Arrêts du sentier"
+    "trailStops": "Arrêts du sentier",
+    "resetView": "Recentrer",
+    "showLegend": "Légende",
+    "hideLegend": "Masquer la légende"
   },
   "weather": {
     "loading": "Chargement...",

@@ -393,7 +393,10 @@
         "clickText": "Labyrinth: A labyrinth is a winding path you follow to reach the center and find calm."
       }
     },
-    "trailStops": "Trail Stops"
+    "trailStops": "Trail Stops",
+    "resetView": "Reset view",
+    "showLegend": "Legend",
+    "hideLegend": "Hide legend"
   },
   "weather": {
     "loading": "Loading...",

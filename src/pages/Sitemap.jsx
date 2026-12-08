@@ -5,7 +5,8 @@
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected map text, stop names and popups to translations
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Added Talking Trees as their own map view (tree cards,
  *   stamps game, QR codes); Overview shows stops and trees, Trail only stops, Talking Trees only
- *   trees; every stop and tree has an EN/FR Listen/Stop button; Locate can be pressed again
+ *   trees; every stop and tree has an EN/FR Listen/Stop button; Locate can be pressed again;
+ *   the map can be dragged and zoomed, with a Reset view button
  * Description: Interactive trail map component with static view, geolocation tracking,
  * proximity-based audio triggers (Talking Trees), and real-time POI detection.
  * Uses Leaflet for map rendering and geospatial utilities for distance calculations.
@@ -22,7 +23,7 @@ import {
   Polyline,
   Circle,
   Tooltip,
-  useMapEvents,
+  ZoomControl,
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -273,18 +274,6 @@ const createTreeIcon = (found) =>
     iconAnchor: [18, 18],
   });
 
-/* --------------- Disable Interactions --------------- */
-function DisableInteractions() {
-  const map = useMapEvents({});
-  map.dragging.disable();
-  map.doubleClickZoom.disable();
-  map.scrollWheelZoom.disable();
-  map.boxZoom.disable();
-  map.keyboard.disable();
-  map.touchZoom.disable();
-  if (map.zoomControl) map.zoomControl.remove();
-  return null;
-}
 
 /* --------------- Type guards --------------- */
 function isLatLngPair(pair) {
@@ -336,8 +325,13 @@ export default function Sitemap() {
 
   // Detect mobile viewport for responsive layout adjustments
   const [isMobile, setIsMobile] = useState(false);
+  // On phones the legend starts folded so it doesn't cover the map
+  const [legendOpen, setLegendOpen] = useState(false);
+  const showLegend = !isMobile || legendOpen;
   // Current map view mode (overview or trail-focused)
   const [viewMode, setViewMode] = useState(VIEW_MODES.OVERVIEW);
+  // Changing this redraws the map at the current tab's fitted view (Reset view)
+  const [resetKey, setResetKey] = useState(0);
   // Track when Leaflet map instance is ready for interaction
   const [mapReady, setMapReady] = useState(false);
   const mapRef = useRef(null);
@@ -848,6 +842,13 @@ export default function Sitemap() {
           <button onClick={stopWatch} style={overlayDangerButtonStyle}>
             {t("map.stop")}
           </button>
+          <button
+            onClick={() => setResetKey((k) => k + 1)}
+            style={overlayButtonStyle}
+            data-testid="reset-view"
+          >
+            {t("map.resetView")}
+          </button>
         </div>
 
         {/* Inside/Near notice */}
@@ -873,7 +874,7 @@ export default function Sitemap() {
 
         {/* STATIC MAP */}
         <MapContainer
-          key={viewMode}
+          key={`${viewMode}-${resetKey}`}
           center={center}
           bounds={activeBounds || undefined}
           boundsOptions={{ padding: boundsPadding }}
@@ -883,15 +884,15 @@ export default function Sitemap() {
             zIndex: 1,
           }}
           zoomControl={false}
-          dragging={false}
-          scrollWheelZoom={false}
-          doubleClickZoom={false}
-          touchZoom={false}
+          dragging={true} // drag to move (needed on phones, where the site doesn't fit)
+          touchZoom={true} // pinch to zoom
+          doubleClickZoom={true}
+          scrollWheelZoom={false} // scrolling still scrolls the page, not the map
           boxZoom={false}
-          keyboard={false}
+          keyboard={true}
           whenCreated={handleMapCreated}
         >
-          <DisableInteractions />
+          <ZoomControl position={isMobile ? "topleft" : "bottomright"} />
 
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -1032,6 +1033,7 @@ export default function Sitemap() {
                     </div>
                   )}
                   <StampsPanel
+                    compact={viewMode === VIEW_MODES.OVERVIEW}
                     trees={trees}
                     hasStamp={hasStamp}
                     count={stamps.length}
@@ -1086,13 +1088,24 @@ export default function Sitemap() {
           )}
         </div>
 
-        {/* Legends */}
-        {viewMode === VIEW_MODES.OVERVIEW && (
+        {/* Legends (a button opens them on phones) */}
+        {isMobile && (
+          <button
+            type="button"
+            onClick={() => setLegendOpen((open) => !open)}
+            aria-expanded={legendOpen}
+            data-testid="legend-toggle"
+            style={{ ...overlayButtonStyle, position: "absolute", right: 12, top: 100, zIndex: 21 }}
+          >
+            {legendOpen ? t("map.hideLegend") : t("map.showLegend")}
+          </button>
+        )}
+        {showLegend && viewMode === VIEW_MODES.OVERVIEW && (
           <div
             style={{
               position: "absolute",
               right: 12,
-              top: 100,
+              top: isMobile ? 150 : 100,
               zIndex: 20,
               padding: "12px 16px",
               borderRadius: 12,
@@ -1192,12 +1205,12 @@ export default function Sitemap() {
           </div>
         )}
 
-        {viewMode === VIEW_MODES.TRAIL && (
+        {showLegend && viewMode === VIEW_MODES.TRAIL && (
           <div
             style={{
               position: "absolute",
               right: 12,
-              top: 100,
+              top: isMobile ? 150 : 100,
               zIndex: 20,
               padding: "12px 16px",
               borderRadius: 12,
@@ -1240,12 +1253,12 @@ export default function Sitemap() {
           </div>
         )}
 
-        {viewMode === VIEW_MODES.TREES && (
+        {showLegend && viewMode === VIEW_MODES.TREES && (
           <div
             style={{
               position: "absolute",
               right: 12,
-              top: 100,
+              top: isMobile ? 150 : 100,
               zIndex: 20,
               padding: "12px 16px",
               borderRadius: 12,

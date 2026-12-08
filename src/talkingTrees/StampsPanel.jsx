@@ -10,13 +10,13 @@
 import React from "react";
 import { useLanguage } from "../locales/LanguageContext";
 
-export default function StampsPanel({ trees, hasStamp, count, allFound, onSelect, onReset }) {
+export default function StampsPanel({ trees, hasStamp, count, allFound, onSelect, onReset, compact = false }) {
   const { t } = useLanguage();
 
   return (
     <div
       data-testid="stamps-panel"
-      className="pointer-events-auto w-[min(92vw,26rem)] rounded-3xl border border-white/50 bg-white/90 p-3 text-slate-900 shadow-xl shadow-slate-900/20 backdrop-blur-xl dark:border-slate-500/40 dark:bg-slate-900/90 dark:text-slate-100"
+      className={`pointer-events-auto rounded-3xl ${compact ? "w-[min(92vw,20rem)]" : "w-[min(92vw,26rem)]"} border border-white/50 bg-white/90 p-3 text-slate-900 shadow-xl shadow-slate-900/20 backdrop-blur-xl dark:border-slate-500/40 dark:bg-slate-900/90 dark:text-slate-100`}
     >
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm" data-testid="stamps-count">
@@ -48,7 +48,7 @@ export default function StampsPanel({ trees, hasStamp, count, allFound, onSelect
                 data-found={done ? "true" : "false"}
                 aria-label={`${name}: ${done ? t("talkingTrees.found") : t("talkingTrees.notFound")}`}
                 title={name}
-                className={`flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 transition ${
+                className={`flex ${compact ? "h-9 w-9" : "h-12 w-12"} items-center justify-center overflow-hidden rounded-full border-2 transition ${
                   done ? "border-sky-600" : "border-dashed border-slate-400 opacity-60"
                 }`}
               >
@@ -62,7 +62,7 @@ export default function StampsPanel({ trees, hasStamp, count, allFound, onSelect
           );
         })}
       </ul>
-      {!allFound && (
+      {!allFound && !compact && (
         <p className="mt-2 text-xs opacity-80">{t("talkingTrees.hint")}</p>
       )}
     </div>
