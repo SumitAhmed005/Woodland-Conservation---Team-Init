@@ -4,7 +4,8 @@
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected map text, stop names and popups to translations
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Added Talking Trees as their own map view (tree cards,
- *   stamps game, QR codes), trees shown on the overview; Locate can be pressed again
+ *   stamps game, QR codes); Overview shows stops and trees, Trail only stops, Talking Trees only
+ *   trees; every stop and tree has an EN/FR Listen/Stop button; Locate can be pressed again
  * Description: Interactive trail map component with static view, geolocation tracking,
  * proximity-based audio triggers (Talking Trees), and real-time POI detection.
  * Uses Leaflet for map rendering and geospatial utilities for distance calculations.
@@ -32,7 +33,7 @@ import TreeCard from "../talkingTrees/TreeCard";
 import StampsPanel from "../talkingTrees/StampsPanel";
 import useTreeStamps from "../talkingTrees/useTreeStamps";
 import { useLanguage } from "../locales/LanguageContext";
-import { playAudio, stopAudio } from "../utils/audioController";
+import NarrationButton from "../components/NarrationButton";
 import {
   pointInPolygon,
   distanceToPolygonMeters,
@@ -522,30 +523,10 @@ export default function Sitemap() {
 
   /* ------- Talking Trees (3 m / 15 s) ------- */
   const [closestPoi3m, setClosestPoi3m] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [lastCheckedAt, setLastCheckedAt] = useState(null);
-  const audioRef = useRef(null);
 
   useEffect(() => {
-    const audio = new Audio();
-    audioRef.current = audio;
-
-    const onEnded = () => {
-      stopAudio(audio);
-      setIsPlaying(false);
-    };
-
-    audio.addEventListener("ended", onEnded);
-
-    return () => {
-      audio.removeEventListener("ended", onEnded);
-      stopAudio(audio);
-      audioRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!watching || !userPos) {
+    if (!watching || !userPos || viewMode === VIEW_MODES.TREES) {
       setClosestPoi3m(null);
       return;
     }
@@ -561,33 +542,7 @@ export default function Sitemap() {
     scan();
     const id = setInterval(scan, 15000);
     return () => clearInterval(id);
-  }, [watching, userPos, pois]);
-
-  const handlePlayPoiAudio = async () => {
-    if (!closestPoi3m?.poi?.audioSrc || !audioRef.current) return;
-
-    const audio = audioRef.current;
-
-    try {
-      stopAudio(audio);
-      audio.src = closestPoi3m.poi.audioSrc;
-
-      setIsPlaying(true);
-
-      await playAudio(audio, () => {
-        setIsPlaying(false);
-      });
-    } catch (e) {
-      console.warn("Audio error:", e);
-      setIsPlaying(false);
-    }
-  };
-
-  const handleStopAudio = () => {
-    if (!audioRef.current) return;
-    stopAudio(audioRef.current);
-    setIsPlaying(false);
-  };
+  }, [watching, userPos, pois, viewMode]);
 
   /* ------- Talking Trees (own view, separate from the trail stops) ------- */
   const trees = useMemo(() => {
@@ -622,7 +577,7 @@ export default function Sitemap() {
 
   // Check the distance to every tree each time the GPS position changes
   useEffect(() => {
-    if (!watching || !userPos) {
+    if (!watching || !userPos || viewMode === VIEW_MODES.TRAIL) {
       setNearTree(null);
       lastTreeRef.current = null;
       return;
@@ -637,7 +592,7 @@ export default function Sitemap() {
     }
     lastTreeRef.current = id;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watching, userPos, trees, triggerMeters]);
+  }, [watching, userPos, trees, triggerMeters, viewMode]);
 
   // QR codes link to /sitemap?tree=<id>: open that tree and give its stamp
   useEffect(() => {
@@ -983,7 +938,7 @@ export default function Sitemap() {
           )}
 
           {/* POIs */}
-          {viewMode === VIEW_MODES.TRAIL && displayPois.map((p) => (
+          {viewMode !== VIEW_MODES.TREES && displayPois.map((p) => (
             <Marker
               key={p.id || `${p.lat},${p.lng}`}
               position={[p.lat, p.lng]}
@@ -1000,8 +955,8 @@ export default function Sitemap() {
                     </div>
                   )}
                   {p.audioSrc && (
-                    <div style={{ marginTop: '8px', fontSize: 11, color: "#888" }}>
-                      {t("map.audioAvailable")}
+                    <div style={{ marginTop: "10px" }} data-testid={`stop-listen-${p.id}`}>
+                      <NarrationButton filename={p.audioSrc} />
                     </div>
                   )}
                 </div>
@@ -1040,124 +995,96 @@ export default function Sitemap() {
           )}
         </MapContainer>
 
-        {/* Trail stops panel (Trail and Overview views) */}
-        {!activeTree && viewMode !== VIEW_MODES.TREES && (
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              bottom: isMobile ? 72 : 16,
-              zIndex: 10,
-              transform: "translateX(-50%)",
-              pointerEvents: "none",
-            }}
-          >
-            <div
-              style={{
-                background: "rgba(255,255,255,0.48)",
-                backdropFilter: "blur(18px)",
-                padding: 12,
-                borderRadius: 10,
-                border: "1px solid rgba(255,255,255,0.45)",
-                boxShadow: "0 12px 30px rgba(15,23,42,0.2)",
-                pointerEvents: "auto",
-              }}
-            >
-              {!closestPoi3m && (
-                <div style={{ fontSize: 14, color: "#111" }}>
-                  {t("map.moveCloser")}
-                </div>
+        {/* Bottom of the map: tree card, or the stamps game and/or the trail stop panel */}
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: isMobile ? 72 : 16,
+            zIndex: 30,
+            transform: "translateX(-50%)",
+            pointerEvents: "none",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          {activeTree && viewMode !== VIEW_MODES.TRAIL ? (
+            <TreeCard
+              tree={activeTree}
+              stamped={hasStamp(activeTree.id)}
+              onClose={() => setActiveTreeId(null)}
+            />
+          ) : (
+            <>
+              {/* Talking Trees: distance to the nearest tree and the stamps game */}
+              {viewMode !== VIEW_MODES.TRAIL && (
+                <>
+                  {watching && viewMode === VIEW_MODES.TREES && (
+                    <div
+                      data-testid="tree-distance"
+                      className="pointer-events-auto rounded-full bg-white/90 px-4 py-1.5 text-sm text-slate-900 shadow dark:bg-slate-900/90 dark:text-slate-100"
+                    >
+                      {nearTree
+                        ? `${treeName(nearTree.poi.id)} (${nearTree.distance.toFixed(1)} m)`
+                        : t("talkingTrees.walkCloser")}
+                    </div>
+                  )}
+                  <StampsPanel
+                    trees={trees}
+                    hasStamp={hasStamp}
+                    count={stamps.length}
+                    allFound={allFound}
+                    onSelect={(id) => setActiveTreeId(id)}
+                    onReset={resetStamps}
+                  />
+                </>
               )}
-              {closestPoi3m && (
-                <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                  <div style={{ fontSize: 14, color: "#111" }}>
-                    <strong>{poiText(closestPoi3m.poi, "name")}</strong>{" "}
-                    <span style={{ color: "#6b7280" }}>
-                      ({closestPoi3m.distance.toFixed(1)} m)
-                    </span>
-                  </div>
-                  {!isPlaying ? (
-                    <button
-                      onClick={handlePlayPoiAudio}
-                      style={{
-                        background: "#335d8c", // accent blue, same as every button
-                        color: "#fff",
-                        padding: "6px 12px",
-                        borderRadius: 6,
-                      }}
-                    >
-                      {t("map.playAudio")}
-                    </button>
-                  ) : (
-                    <button
-                      onClick={handleStopAudio}
-                      style={{
-                        background: "#335d8c", // accent blue, same as every button
-                        color: "#fff",
-                        padding: "6px 12px",
-                        borderRadius: 6,
-                      }}
-                    >
-                      {t("map.stopAudio")}
-                    </button>
+
+              {/* Trail stops: Listen/Stop when the visitor is within 3 m of a stop */}
+              {viewMode !== VIEW_MODES.TREES && (
+                <div
+                  data-testid="stop-panel"
+                  style={{
+                    background: "rgba(255,255,255,0.48)",
+                    backdropFilter: "blur(18px)",
+                    padding: 12,
+                    borderRadius: 10,
+                    border: "1px solid rgba(255,255,255,0.45)",
+                    boxShadow: "0 12px 30px rgba(15,23,42,0.2)",
+                    pointerEvents: "auto",
+                  }}
+                >
+                  {!closestPoi3m && (
+                    <div style={{ fontSize: 14, color: "#111" }}>{t("map.moveCloser")}</div>
+                  )}
+                  {closestPoi3m && (
+                    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                      <div style={{ fontSize: 14, color: "#111" }}>
+                        <span data-testid="near-stop">{poiText(closestPoi3m.poi, "name")}</span>{" "}
+                        <span style={{ color: "#6b7280" }}>
+                          ({closestPoi3m.distance.toFixed(1)} m)
+                        </span>
+                      </div>
+                      {closestPoi3m.poi.audioSrc && (
+                        <NarrationButton
+                          key={closestPoi3m.poi.id}
+                          filename={closestPoi3m.poi.audioSrc}
+                        />
+                      )}
+                    </div>
+                  )}
+                  {lastCheckedAt && (
+                    <div style={{ marginTop: 4, fontSize: 11, color: "#6b7280" }}>
+                      last check: {lastCheckedAt.toLocaleTimeString()}
+                    </div>
                   )}
                 </div>
               )}
-              {lastCheckedAt && (
-                <div style={{ marginTop: 4, fontSize: 11, color: "#6b7280" }}>
-                  last check: {lastCheckedAt.toLocaleTimeString()}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Talking Trees: tree card (any view), or the stamps game in the Talking Trees view */}
-        {(activeTree || viewMode === VIEW_MODES.TREES) && (
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              bottom: isMobile ? 72 : 16,
-              zIndex: 30,
-              transform: "translateX(-50%)",
-              pointerEvents: "none",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            {activeTree ? (
-              <TreeCard
-                tree={activeTree}
-                stamped={hasStamp(activeTree.id)}
-                onClose={() => setActiveTreeId(null)}
-              />
-            ) : (
-              <>
-                {watching && (
-                  <div
-                    data-testid="tree-distance"
-                    className="pointer-events-auto rounded-full bg-white/90 px-4 py-1.5 text-sm text-slate-900 shadow dark:bg-slate-900/90 dark:text-slate-100"
-                  >
-                    {nearTree
-                      ? `${treeName(nearTree.poi.id)} (${nearTree.distance.toFixed(1)} m)`
-                      : t("talkingTrees.walkCloser")}
-                  </div>
-                )}
-                <StampsPanel
-                  trees={trees}
-                  hasStamp={hasStamp}
-                  count={stamps.length}
-                  allFound={allFound}
-                  onSelect={(id) => setActiveTreeId(id)}
-                  onReset={resetStamps}
-                />
-              </>
-            )}
-          </div>
-        )}
+            </>
+          )}
+        </div>
 
         {/* Legends */}
         {viewMode === VIEW_MODES.OVERVIEW && (
@@ -1244,6 +1171,23 @@ export default function Sitemap() {
                 }}
               />
               {t("talkingTrees.legendTitle")}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                marginTop: 6,
+                fontSize: 13,
+                color: legendTheme.textColor,
+              }}
+            >
+              <img
+                src={hikingIcon}
+                alt=""
+                style={{ width: 18, height: 18, borderRadius: 999, background: "#335d8c" }}
+              />
+              {t("map.trailStops")}
             </div>
           </div>
         )}

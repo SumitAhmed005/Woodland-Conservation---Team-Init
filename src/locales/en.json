@@ -346,11 +346,8 @@
     "inside": "You’re inside the Woodland Conservation Area.",
     "near": "You’re near the Woodland Conservation Area.",
     "siteBorderTooltip": "Woodland Site Border",
-    "audioAvailable": "🔊 Audio available",
     "youAreHere": "You are here",
-    "moveCloser": "Move closer to a Talking Tree (within 3 m) to enable audio.",
-    "playAudio": "▶ Play Audio",
-    "stopAudio": "■ Stop",
+    "moveCloser": "Move closer to a trail stop (within 3 m) to hear about it.",
     "mapLegend": "Map Legend",
     "trailLegend": "Trail Legend",
     "mainTrail": "Main Trail",
@@ -395,7 +392,8 @@
         "name": "Labyrinth",
         "clickText": "Labyrinth: A labyrinth is a winding path you follow to reach the center and find calm."
       }
-    }
+    },
+    "trailStops": "Trail Stops"
   },
   "weather": {
     "loading": "Loading...",

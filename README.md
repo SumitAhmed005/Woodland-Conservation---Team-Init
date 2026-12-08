@@ -202,6 +202,10 @@ const { t } = useLanguage();
 - `src/data/imageAudio.json` links each photo to its file. The French file is picked automatically when French is selected.
 - To regenerate files, see `scripts/makeImageAudio.mjs`.
 
+**Trail stop audio**
+- One recording per stop, per language: `public/audio/en/stops/` and `public/audio/fr/stops/` (same file names; the list is in the README in each folder).
+- Plays from each stop's map popup at any time, and from the panel at the bottom of the map when you're within 3 m.
+
 **Talking Trees audio**
 - One recording per tree, per language: `public/audio/en/trees/` and `public/audio/fr/trees/` (file names are listed in the README inside each folder).
 - Until a file is added, the tree card's Listen button says the recording is unavailable.

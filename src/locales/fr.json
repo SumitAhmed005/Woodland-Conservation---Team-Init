@@ -383,11 +383,8 @@
     "inside": "Vous êtes dans l'aire de conservation du boisé.",
     "near": "Vous êtes près de l'aire de conservation du boisé.",
     "siteBorderTooltip": "Limite du site du boisé",
-    "audioAvailable": "🔊 Audio disponible",
     "youAreHere": "Vous êtes ici",
-    "moveCloser": "Approchez-vous d'un arbre parlant (à moins de 3 m) pour activer l'audio.",
-    "playAudio": "▶ Écouter",
-    "stopAudio": "■ Arrêter",
+    "moveCloser": "Approchez-vous d'un arrêt du sentier (à moins de 3 m) pour en savoir plus.",
     "mapLegend": "Légende de la carte",
     "trailLegend": "Légende du sentier",
     "mainTrail": "Sentier principal",
@@ -432,7 +429,8 @@
         "name": "Labyrinthe",
         "clickText": "Labyrinthe : un labyrinthe est un chemin sinueux que l'on suit jusqu'au centre pour trouver le calme."
       }
-    }
+    },
+    "trailStops": "Arrêts du sentier"
   },
   "weather": {
     "loading": "Chargement...",
