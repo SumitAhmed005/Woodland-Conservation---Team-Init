@@ -467,7 +467,7 @@
     "notFound": "pas encore trouvé",
     "allFound": "Vous avez trouvé les 5 arbres parlants !",
     "reset": "Recommencer",
-    "hint": "Approchez-vous d'un repère d'arbre, ou scannez le code QR sur son panneau, pour entendre son histoire et obtenir son timbre.",
+    "hint": "Approchez-vous d'un repère d'arbre, scannez le code QR sur son panneau, ou écoutez toute l'histoire d'un arbre pour obtenir son timbre.",
     "walkCloser": "Approchez-vous d'un repère d'arbre pour entendre son histoire.",
     "legendTitle": "Arbres parlants",
     "legendFound": "Timbre obtenu",

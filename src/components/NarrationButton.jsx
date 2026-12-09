@@ -2,6 +2,7 @@
  * ================================================================================
  * File: NarrationButton.jsx
  * Author: Jazrel Bueno (Team Init) 2026 Fall
+ * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Optional onEnded callback (used by Talking Trees stamps)
  * Description: Reusable button for playing and stopping prerecorded narration
  * based on the selected website language.
  * ================================================================================
@@ -12,11 +13,14 @@ import { useLanguage } from "../locales/LanguageContext";
 import { playAudio, stopAudio } from "../utils/audioController";
 import { IoVolumeHighOutline, IoStop } from "react-icons/io5";
 
-export default function NarrationButton({ filename }) {
+export default function NarrationButton({ filename, onEnded }) {
   const { lang, t } = useLanguage();
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasError, setHasError] = useState(false);
+  // Latest onEnded, kept in a ref so the audio isn't reloaded when it changes
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
 
   const isAvailable = lang === "en" || lang === "fr";
 
@@ -34,6 +38,11 @@ export default function NarrationButton({ filename }) {
 
     const handlePlay = () => setIsPlaying(true);
     const handleStop = () => setIsPlaying(false);
+    // Played to the very end (not stopped early)
+    const handleEnded = () => {
+      setIsPlaying(false);
+      if (onEndedRef.current) onEndedRef.current();
+    };
 
     const handleError = () => {
       setIsPlaying(false);
@@ -43,13 +52,13 @@ export default function NarrationButton({ filename }) {
 
     audio.addEventListener("play", handlePlay);
     audio.addEventListener("pause", handleStop);
-    audio.addEventListener("ended", handleStop);
+    audio.addEventListener("ended", handleEnded);
     audio.addEventListener("error", handleError);
 
     return () => {
       audio.removeEventListener("play", handlePlay);
       audio.removeEventListener("pause", handleStop);
-      audio.removeEventListener("ended", handleStop);
+      audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("error", handleError);
 
       stopAudio(audio);

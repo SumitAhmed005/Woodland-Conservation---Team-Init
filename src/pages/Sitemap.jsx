@@ -1052,6 +1052,7 @@ export default function Sitemap() {
               tree={activeTree}
               stamped={hasStamp(activeTree.id)}
               onClose={() => setActiveTreeId(null)}
+              onListened={() => addStamp(activeTree.id)}
             />
           ) : (
             <>

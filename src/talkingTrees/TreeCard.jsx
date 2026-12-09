@@ -13,7 +13,7 @@ import { IoClose, IoCheckmarkCircle } from "react-icons/io5";
 import { useLanguage } from "../locales/LanguageContext";
 import NarrationButton from "../components/NarrationButton";
 
-export default function TreeCard({ tree, stamped, onClose }) {
+export default function TreeCard({ tree, stamped, onClose, onListened }) {
   const { t } = useLanguage();
   if (!tree) return null;
 
@@ -60,7 +60,8 @@ export default function TreeCard({ tree, stamped, onClose }) {
           </p>
         )}
 
-        <NarrationButton filename={tree.audio} />
+        {/* Listening to the whole story also earns the stamp */}
+        <NarrationButton filename={tree.audio} onEnded={onListened} />
 
         <p className="text-base leading-relaxed" data-testid="tree-card-story">
           {t(key("story"))}

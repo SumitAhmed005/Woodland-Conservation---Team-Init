@@ -430,7 +430,7 @@
     "notFound": "not found yet",
     "allFound": "You found all 5 Talking Trees!",
     "reset": "Start over",
-    "hint": "Walk up to a tree marker, or scan the QR code on its sign, to hear its story and collect its stamp.",
+    "hint": "Walk up to a tree marker, scan the QR code on its sign, or listen to a tree's whole story to collect its stamp.",
     "walkCloser": "Walk closer to a tree marker to hear its story.",
     "legendTitle": "Talking Trees",
     "legendFound": "Stamp collected",
