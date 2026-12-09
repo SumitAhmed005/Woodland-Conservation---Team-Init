@@ -39,3 +39,54 @@ a {
   margin-left: -20px;
   transform: rotate(180deg);
 }
+
+/* Trail stop cards (map pop-ups, the panel at the bottom of the map, tooltips) */
+.stop-popup-text {
+  color: #475569;
+}
+.stop-panel {
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+}
+.stop-panel-text {
+  color: #111;
+}
+.stop-panel-sub {
+  color: #6b7280;
+}
+
+/* Dark mode: dark cards with pale yellow text (client rule) */
+body.dark .leaflet-popup-content-wrapper,
+body.dark .leaflet-popup-tip {
+  background: rgba(15, 23, 42, 0.95);
+  color: var(--text-dark-mode);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+body.dark .leaflet-container a.leaflet-popup-close-button {
+  color: var(--text-dark-mode);
+}
+body.dark .stop-popup-text,
+body.dark .stop-panel-sub {
+  color: var(--text-dark-mode);
+  opacity: 0.85;
+}
+body.dark .stop-panel {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(100, 116, 139, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+body.dark .stop-panel-text {
+  color: var(--text-dark-mode);
+}
+body.dark .leaflet-tooltip {
+  background: rgba(15, 23, 42, 0.95);
+  color: var(--text-dark-mode);
+  border-color: rgba(100, 116, 139, 0.6);
+}
+body.dark .leaflet-tooltip-bottom::before {
+  border-bottom-color: rgba(15, 23, 42, 0.95);
+}
+body.dark .leaflet-tooltip-top::before {
+  border-top-color: rgba(15, 23, 42, 0.95);
+}

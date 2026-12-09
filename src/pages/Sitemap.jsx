@@ -7,7 +7,7 @@
  *   stamps game, QR codes); Overview shows stops and trees, Trail only stops, Talking Trees only
  *   trees; every stop and tree has an EN/FR Listen/Stop button; Locate can be pressed again;
  *   the map can be dragged and zoomed, with a Reset view button; Overview has its own narration,
- *   smaller markers, and stop pop-ups open below the marker
+ *   smaller markers, and stop pop-ups open below the marker; stop cards follow dark mode
  * Description: Interactive trail map component with static view, geolocation tracking,
  * proximity-based audio triggers (Talking Trees), and real-time POI detection.
  * Uses Leaflet for map rendering and geospatial utilities for distance calculations.
@@ -972,7 +972,7 @@ export default function Sitemap() {
                     {poiText(p, "name")}
                   </div>
                   {p.clickText && (
-                    <div style={{ fontSize: 12, color: "#666", lineHeight: '1.4' }}>
+                    <div className="stop-popup-text" style={{ fontSize: 12, lineHeight: '1.4' }}>
                       {poiText(p, "clickText")}
                     </div>
                   )}
@@ -1084,24 +1084,22 @@ export default function Sitemap() {
               {viewMode !== VIEW_MODES.TREES && (
                 <div
                   data-testid="stop-panel"
+                  className="stop-panel"
                   style={{
-                    background: "rgba(255,255,255,0.48)",
                     backdropFilter: "blur(18px)",
                     padding: 12,
                     borderRadius: 10,
-                    border: "1px solid rgba(255,255,255,0.45)",
-                    boxShadow: "0 12px 30px rgba(15,23,42,0.2)",
                     pointerEvents: "auto",
                   }}
                 >
                   {!closestPoi3m && (
-                    <div style={{ fontSize: 14, color: "#111" }}>{t("map.moveCloser")}</div>
+                    <div className="stop-panel-text" style={{ fontSize: 14 }}>{t("map.moveCloser")}</div>
                   )}
                   {closestPoi3m && (
                     <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                      <div style={{ fontSize: 14, color: "#111" }}>
+                      <div className="stop-panel-text" style={{ fontSize: 14 }}>
                         <span data-testid="near-stop">{poiText(closestPoi3m.poi, "name")}</span>{" "}
-                        <span style={{ color: "#6b7280" }}>
+                        <span className="stop-panel-sub">
                           ({closestPoi3m.distance.toFixed(1)} m)
                         </span>
                       </div>
@@ -1114,7 +1112,7 @@ export default function Sitemap() {
                     </div>
                   )}
                   {lastCheckedAt && (
-                    <div style={{ marginTop: 4, fontSize: 11, color: "#6b7280" }}>
+                    <div className="stop-panel-sub" style={{ marginTop: 4, fontSize: 11 }}>
                       last check: {lastCheckedAt.toLocaleTimeString()}
                     </div>
                   )}
