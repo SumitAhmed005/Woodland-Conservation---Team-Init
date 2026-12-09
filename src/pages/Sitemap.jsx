@@ -3,6 +3,11 @@
  * File: Sitemap.jsx
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected map text, stop names and popups to translations
+ * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Added Talking Trees as their own map view (tree cards,
+ *   stamps game, QR codes); Overview shows stops and trees, Trail only stops, Talking Trees only
+ *   trees; every stop and tree has an EN/FR Listen/Stop button; Locate can be pressed again;
+ *   the map can be dragged and zoomed, with a Reset view button; Overview has its own narration,
+ *   smaller markers, and stop pop-ups open below the marker; stop cards follow dark mode
  * Description: Interactive trail map component with static view, geolocation tracking,
  * proximity-based audio triggers (Talking Trees), and real-time POI detection.
  * Uses Leaflet for map rendering and geospatial utilities for distance calculations.
@@ -19,14 +24,18 @@ import {
   Polyline,
   Circle,
   Tooltip,
-  useMapEvents,
+  ZoomControl,
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import mapData from "../data/map.json";
+import talkingTreesData from "../data/talkingTrees.json";
+import TreeCard from "../talkingTrees/TreeCard";
+import StampsPanel from "../talkingTrees/StampsPanel";
+import useTreeStamps from "../talkingTrees/useTreeStamps";
 import { useLanguage } from "../locales/LanguageContext";
-import { playAudio, stopAudio } from "../utils/audioController";
+import NarrationButton from "../components/NarrationButton";
 import {
   pointInPolygon,
   distanceToPolygonMeters,
@@ -114,6 +123,7 @@ const ICON_CONFIGS = {
 const VIEW_MODES = {
   OVERVIEW: "overview",
   TRAIL: "trail",
+  TREES: "trees",
 };
 
 // Offset for navigation bar height (prevents map from being hidden behind nav)
@@ -209,17 +219,18 @@ if (L?.Icon?.Default) {
  * @param {string} type - POI type (trailhead, well, farmhouse, etc.)
  * @returns {L.DivIcon} Leaflet divIcon instance
  */
-const createCustomIcon = (type) => {
+const createCustomIcon = (type, size = 32) => {
   const config = ICON_CONFIGS[type] || DEFAULT_ICON_CONFIG;
+  const img = Math.round(size * 0.75);
 
   return L.divIcon({
     className: 'custom-div-icon',
     html: `<div style="
       background-color: ${config.color};
-      width: 32px;
-      height: 32px;
+      width: ${size}px;
+      height: ${size}px;
       border-radius: 50%;
-      border: 3px solid white;
+      border: ${size < 30 ? 2 : 3}px solid white;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -227,29 +238,44 @@ const createCustomIcon = (type) => {
       overflow: hidden;
     ">
       <img src="${config.image}" alt="${type}" style="
-        width: 24px;
-        height: 24px;
+        width: ${img}px;
+        height: ${img}px;
         object-fit: cover;
         border-radius: 50%;
       " />
     </div>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 };
 
-/* --------------- Disable Interactions --------------- */
-function DisableInteractions() {
-  const map = useMapEvents({});
-  map.dragging.disable();
-  map.doubleClickZoom.disable();
-  map.scrollWheelZoom.disable();
-  map.boxZoom.disable();
-  map.keyboard.disable();
-  map.touchZoom.disable();
-  if (map.zoomControl) map.zoomControl.remove();
-  return null;
-}
+/**
+ * Leaflet icon for a Talking Tree marker. Found trees get a solid blue ring,
+ * trees not found yet get a dashed one (client rule: no red or green).
+ * @param {boolean} found - whether the visitor already has this tree's stamp
+ * @returns {L.DivIcon}
+ */
+const createTreeIcon = (found, size = 36) =>
+  L.divIcon({
+    className: "custom-div-icon talking-tree-icon",
+    html: `<div style="
+      background-color: ${found ? "#335d8c" : "#ca8a04"};
+      width: ${size}px;
+      height: ${size}px;
+      border-radius: 50%;
+      border: ${size < 30 ? 2 : 3}px ${found ? "solid" : "dashed"} white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      overflow: hidden;
+    ">
+      <img src="${birchIcon}" alt="" style="width: ${Math.round(size * 0.72)}px; height: ${Math.round(size * 0.72)}px; object-fit: cover; border-radius: 50%;" />
+    </div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
+
 
 /* --------------- Type guards --------------- */
 function isLatLngPair(pair) {
@@ -285,6 +311,23 @@ function sanitizePolygonCoords(poly) {
  * Features static map view, real-time user tracking, and Talking Trees (3m proximity)
  * @returns {JSX.Element}
  */
+/**
+ * Open a marker's pop-up below the marker instead of above it, so the
+ * Overview / Trail / Talking Trees buttons at the top never cover it.
+ */
+const openPopupBelow = (e) => {
+  const popup = e.popup;
+  // Wait until React has filled the pop-up so its real height is known
+  requestAnimationFrame(() => {
+    const el = popup.getElement();
+    if (!el || !popup.isOpen()) return;
+    popup.options.offset = L.point(0, el.offsetHeight + 24);
+    popup.update();
+    // Move the map if the pop-up now hangs off the edge
+    if (typeof popup._adjustPan === "function") popup._adjustPan();
+  });
+};
+
 export default function Sitemap() {
   const { t } = useLanguage();
 
@@ -301,8 +344,13 @@ export default function Sitemap() {
 
   // Detect mobile viewport for responsive layout adjustments
   const [isMobile, setIsMobile] = useState(false);
+  // On phones the legend starts folded so it doesn't cover the map
+  const [legendOpen, setLegendOpen] = useState(false);
+  const showLegend = !isMobile || legendOpen;
   // Current map view mode (overview or trail-focused)
   const [viewMode, setViewMode] = useState(VIEW_MODES.OVERVIEW);
+  // Changing this redraws the map at the current tab's fitted view (Reset view)
+  const [resetKey, setResetKey] = useState(0);
   // Track when Leaflet map instance is ready for interaction
   const [mapReady, setMapReady] = useState(false);
   const mapRef = useRef(null);
@@ -427,62 +475,71 @@ export default function Sitemap() {
   // Store watchPosition ID for cleanup
   const watchIdRef = useRef(null);
 
+  // Re-checks the position every few seconds, as a backup for phones and browsers
+  // that don't report every move to watchPosition
+  const pollRef = useRef(null);
+
   const startWatch = () => {
     if (!("geolocation" in navigator)) {
       console.warn("Geolocation not available.");
       return;
     }
-    if (watchIdRef.current) return;
-    const id = navigator.geolocation.watchPosition(
-      (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setUserPos({ lat: latitude, lng: longitude });
-      },
-      (err) => {
-        console.warn("Geolocation error:", err);
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
-    );
-    watchIdRef.current = id;
+    // Pressing Locate again restarts tracking instead of being ignored
+    if (watchIdRef.current != null) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+    }
+    if (pollRef.current) clearInterval(pollRef.current);
+
+    const onPosition = (pos) => {
+      const { latitude, longitude } = pos.coords;
+      setUserPos((prev) =>
+        prev && prev.lat === latitude && prev.lng === longitude
+          ? prev
+          : { lat: latitude, lng: longitude }
+      );
+    };
+    const onError = (err) => {
+      console.warn("Geolocation error:", err);
+    };
+    const options = { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 };
+
+    watchIdRef.current = navigator.geolocation.watchPosition(onPosition, onError, options);
+    navigator.geolocation.getCurrentPosition(onPosition, onError, options);
+    pollRef.current = setInterval(() => {
+      navigator.geolocation.getCurrentPosition(onPosition, onError, options);
+    }, 5000);
     setWatching(true);
   };
 
+
   const stopWatch = () => {
-    if (watchIdRef.current && navigator.geolocation.clearWatch) {
+    if (watchIdRef.current != null && navigator.geolocation.clearWatch) {
       navigator.geolocation.clearWatch(watchIdRef.current);
     }
     watchIdRef.current = null;
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = null;
     setWatching(false);
     setUserPos(null);
     setClosestPoi3m(null);
+    setNearTree(null);
   };
+  // Stop GPS tracking when the visitor leaves the map page
+  useEffect(
+    () => () => {
+      if (watchIdRef.current != null) navigator.geolocation?.clearWatch(watchIdRef.current);
+      if (pollRef.current) clearInterval(pollRef.current);
+    },
+    []
+  );
+
 
   /* ------- Talking Trees (3 m / 15 s) ------- */
   const [closestPoi3m, setClosestPoi3m] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [lastCheckedAt, setLastCheckedAt] = useState(null);
-  const audioRef = useRef(null);
 
   useEffect(() => {
-    const audio = new Audio();
-    audioRef.current = audio;
-
-    const onEnded = () => {
-      stopAudio(audio);
-      setIsPlaying(false);
-    };
-
-    audio.addEventListener("ended", onEnded);
-
-    return () => {
-      audio.removeEventListener("ended", onEnded);
-      stopAudio(audio);
-      audioRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!watching || !userPos) {
+    if (!watching || !userPos || viewMode === VIEW_MODES.TREES) {
       setClosestPoi3m(null);
       return;
     }
@@ -498,33 +555,69 @@ export default function Sitemap() {
     scan();
     const id = setInterval(scan, 15000);
     return () => clearInterval(id);
-  }, [watching, userPos, pois]);
+  }, [watching, userPos, pois, viewMode]);
 
-  const handlePlayPoiAudio = async () => {
-    if (!closestPoi3m?.poi?.audioSrc || !audioRef.current) return;
+  /* ------- Talking Trees (own view, separate from the trail stops) ------- */
+  const trees = useMemo(() => {
+    const raw = Array.isArray(talkingTreesData?.trees) ? talkingTreesData.trees : [];
+    return raw.filter(
+      (tree) =>
+        typeof tree?.id === "string" &&
+        typeof tree?.lat === "number" &&
+        typeof tree?.lng === "number"
+    );
+  }, []);
+  const treeIds = useMemo(() => trees.map((tree) => tree.id), [trees]);
+  const triggerMeters = Number(talkingTreesData?.triggerMeters) || 10;
+  const treeName = (id) => t(`talkingTrees.trees.${id}.name`);
 
-    const audio = audioRef.current;
+  // Stamps game: which trees this visitor has found
+  const { stamps, addStamp, resetStamps, hasStamp, allFound } = useTreeStamps(treeIds);
+  // Tree whose card is open (by GPS, QR code, marker or stamp)
+  const [activeTreeId, setActiveTreeId] = useState(null);
+  // Closest tree within range of the visitor's GPS position
+  const [nearTree, setNearTree] = useState(null);
+  // Last tree that GPS opened, so its card doesn't reopen on every GPS update
+  const lastTreeRef = useRef(null);
+  const activeTree = trees.find((tree) => tree.id === activeTreeId) || null;
 
-    try {
-      stopAudio(audio);
-      audio.src = closestPoi3m.poi.audioSrc;
+  // Visitor reached a tree (GPS or QR): open its card and give the stamp
+  const arriveAtTree = (id) => {
+    if (!treeIds.includes(id)) return;
+    setActiveTreeId(id);
+    addStamp(id);
+  };
 
-      setIsPlaying(true);
-
-      await playAudio(audio, () => {
-        setIsPlaying(false);
-      });
-    } catch (e) {
-      console.warn("Audio error:", e);
-      setIsPlaying(false);
+  // Check the distance to every tree each time the GPS position changes
+  useEffect(() => {
+    if (!watching || !userPos || viewMode === VIEW_MODES.TRAIL) {
+      setNearTree(null);
+      lastTreeRef.current = null;
+      return;
     }
-  };
+    const res = getClosestPoiWithinRadius(trees, userPos, triggerMeters);
+    setNearTree(res);
+    const id = res?.poi?.id || null;
+    if (id && id !== lastTreeRef.current) {
+      arriveAtTree(id);
+      // Short buzz on phones that support it (Android)
+      if (navigator.vibrate) navigator.vibrate(200);
+    }
+    lastTreeRef.current = id;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watching, userPos, trees, triggerMeters, viewMode]);
 
-  const handleStopAudio = () => {
-    if (!audioRef.current) return;
-    stopAudio(audioRef.current);
-    setIsPlaying(false);
-  };
+  // QR codes link to /sitemap?tree=<id>: open that tree and give its stamp
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("tree");
+    if (id && treeIds.includes(id)) {
+      setViewMode(VIEW_MODES.TREES);
+      arriveAtTree(id);
+      // Remove ?tree= so a page reload doesn't reopen the card
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* ------- Inside / Near text ------- */
   const insideMsg = useMemo(() => {
@@ -564,6 +657,9 @@ export default function Sitemap() {
       const points = displayPois.map((poi) => [poi.lat, poi.lng]);
       return computeBounds(points);
     }
+    if (viewMode === VIEW_MODES.TREES) {
+      return computeBounds(trees.map((tree) => [tree.lat, tree.lng]));
+    }
     const points = [];
     if (Array.isArray(siteBorder) && siteBorder.length) {
       points.push(...siteBorder);
@@ -577,16 +673,15 @@ export default function Sitemap() {
       displayPois.forEach((poi) => points.push([poi.lat, poi.lng]));
     }
     return computeBounds(points);
-  }, [viewMode, displayPois, siteBorder, areas]);
+  }, [viewMode, displayPois, trees, siteBorder, areas]);
 
   const displayCenter = useMemo(() => {
-    if (!displayPois.length) return null;
-    const avgLat =
-      displayPois.reduce((acc, poi) => acc + poi.lat, 0) / displayPois.length;
-    const avgLng =
-      displayPois.reduce((acc, poi) => acc + poi.lng, 0) / displayPois.length;
+    const list = viewMode === VIEW_MODES.TREES ? trees : displayPois;
+    if (!list.length) return null;
+    const avgLat = list.reduce((acc, item) => acc + item.lat, 0) / list.length;
+    const avgLng = list.reduce((acc, item) => acc + item.lng, 0) / list.length;
     return [avgLat, avgLng];
-  }, [displayPois]);
+  }, [displayPois, trees, viewMode]);
 
   const mapHeight = useMemo(() => `calc(100vh - ${NAV_LAYOUT_OFFSET_PX}px)`, []);
   const boundsPadding = useMemo(() => {
@@ -637,7 +732,9 @@ export default function Sitemap() {
       display: "flex",
       gap: 8,
     };
-  const isTrailMode = viewMode === VIEW_MODES.TRAIL;
+  // Trail and Talking Trees both zoom in on their markers
+  const isTrailMode = viewMode !== VIEW_MODES.OVERVIEW;
+  const isOverview = viewMode === VIEW_MODES.OVERVIEW;
   const trailLineCoords = useMemo(() => {
     return TRAIL_POI_IDS.map((id) => {
       const poi = pois.find((p) => p.id === id);
@@ -731,6 +828,13 @@ export default function Sitemap() {
             >
               {t("map.trail")}
             </button>
+            <button
+              type="button"
+              className={modeButtonClass(VIEW_MODES.TREES)}
+              onClick={() => setViewMode(VIEW_MODES.TREES)}
+            >
+              {t("talkingTrees.tab")}
+            </button>
           </div>
         </div>
 
@@ -758,6 +862,13 @@ export default function Sitemap() {
           <button onClick={stopWatch} style={overlayDangerButtonStyle}>
             {t("map.stop")}
           </button>
+          <button
+            onClick={() => setResetKey((k) => k + 1)}
+            style={overlayButtonStyle}
+            data-testid="reset-view"
+          >
+            {t("map.resetView")}
+          </button>
         </div>
 
         {/* Inside/Near notice */}
@@ -783,7 +894,7 @@ export default function Sitemap() {
 
         {/* STATIC MAP */}
         <MapContainer
-          key={viewMode}
+          key={`${viewMode}-${resetKey}`}
           center={center}
           bounds={activeBounds || undefined}
           boundsOptions={{ padding: boundsPadding }}
@@ -793,15 +904,15 @@ export default function Sitemap() {
             zIndex: 1,
           }}
           zoomControl={false}
-          dragging={false}
-          scrollWheelZoom={false}
-          doubleClickZoom={false}
-          touchZoom={false}
+          dragging={true} // drag to move (needed on phones, where the site doesn't fit)
+          touchZoom={true} // pinch to zoom
+          doubleClickZoom={true}
+          scrollWheelZoom={false} // scrolling still scrolls the page, not the map
           boxZoom={false}
-          keyboard={false}
+          keyboard={true}
           whenCreated={handleMapCreated}
         >
-          <DisableInteractions />
+          <ZoomControl position={isMobile ? "topleft" : "bottomright"} />
 
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -848,31 +959,48 @@ export default function Sitemap() {
           )}
 
           {/* POIs */}
-          {viewMode === VIEW_MODES.TRAIL && displayPois.map((p) => (
+          {viewMode !== VIEW_MODES.TREES && displayPois.map((p) => (
             <Marker
               key={p.id || `${p.lat},${p.lng}`}
               position={[p.lat, p.lng]}
-              icon={createCustomIcon(p.type)}
+              icon={createCustomIcon(p.type, isOverview ? 22 : 32)}
+              eventHandlers={{ popupopen: openPopupBelow }}
             >
-              <Popup>
+              <Popup className="popup-below" autoPanPaddingTopLeft={[20, 120]} maxWidth={isMobile ? 230 : 300}>
                 <div style={{ minWidth: '150px' }}>
                   <div style={{ fontWeight: 400, marginBottom: '8px', fontSize: '15px' }}>
                     {poiText(p, "name")}
                   </div>
                   {p.clickText && (
-                    <div style={{ fontSize: 12, color: "#666", lineHeight: '1.4' }}>
+                    <div className="stop-popup-text" style={{ fontSize: 12, lineHeight: '1.4' }}>
                       {poiText(p, "clickText")}
                     </div>
                   )}
                   {p.audioSrc && (
-                    <div style={{ marginTop: '8px', fontSize: 11, color: "#888" }}>
-                      {t("map.audioAvailable")}
+                    <div style={{ marginTop: "10px" }} data-testid={`stop-listen-${p.id}`}>
+                      <NarrationButton filename={p.audioSrc} />
                     </div>
                   )}
                 </div>
               </Popup>
             </Marker>
           ))}
+
+          {/* Talking Trees */}
+          {viewMode !== VIEW_MODES.TRAIL &&
+            trees.map((tree) => (
+              <Marker
+                key={`tree-${tree.id}`}
+                position={[tree.lat, tree.lng]}
+                icon={createTreeIcon(hasStamp(tree.id), isOverview ? 22 : 36)}
+                eventHandlers={{ click: () => setActiveTreeId(tree.id) }}
+                title={treeName(tree.id)}
+              >
+                <Tooltip direction="bottom" offset={[0, 14]}>
+                  {treeName(tree.id)}
+                </Tooltip>
+              </Marker>
+            ))}
 
           {/* User */}
           {userPos && (
@@ -889,83 +1017,130 @@ export default function Sitemap() {
           )}
         </MapContainer>
 
-        {/* Talking Trees panel */}
+        {/* Overview narration: explains what the Overview map shows */}
+        {isOverview && (
+          <div
+            data-testid="overview-listen"
+            style={{
+              position: "absolute",
+              left: 12,
+              top: isMobile ? 100 : 64,
+              zIndex: 20,
+            }}
+          >
+            <NarrationButton filename="map-overview.mp3" />
+          </div>
+        )}
+
+        {/* Bottom of the map: tree card, or the stamps game and/or the trail stop panel */}
         <div
           style={{
             position: "absolute",
             left: "50%",
             bottom: isMobile ? 72 : 16,
-            zIndex: 10,
+            zIndex: 30,
             transform: "translateX(-50%)",
             pointerEvents: "none",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 8,
           }}
         >
-          <div
-            style={{
-              background: "rgba(255,255,255,0.48)",
-              backdropFilter: "blur(18px)",
-              padding: 12,
-              borderRadius: 10,
-              border: "1px solid rgba(255,255,255,0.45)",
-              boxShadow: "0 12px 30px rgba(15,23,42,0.2)",
-              pointerEvents: "auto",
-            }}
-          >
-            {!closestPoi3m && (
-              <div style={{ fontSize: 14, color: "#111" }}>
-                {t("map.moveCloser")}
-              </div>
-            )}
-            {closestPoi3m && (
-              <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                <div style={{ fontSize: 14, color: "#111" }}>
-                  <strong>{poiText(closestPoi3m.poi, "name")}</strong>{" "}
-                  <span style={{ color: "#6b7280" }}>
-                    ({closestPoi3m.distance.toFixed(1)} m)
-                  </span>
+          {activeTree && viewMode !== VIEW_MODES.TRAIL ? (
+            <TreeCard
+              tree={activeTree}
+              stamped={hasStamp(activeTree.id)}
+              onClose={() => setActiveTreeId(null)}
+              onListened={() => addStamp(activeTree.id)}
+            />
+          ) : (
+            <>
+              {/* Talking Trees: distance to the nearest tree and the stamps game */}
+              {viewMode !== VIEW_MODES.TRAIL && (
+                <>
+                  {watching && viewMode === VIEW_MODES.TREES && (
+                    <div
+                      data-testid="tree-distance"
+                      className="pointer-events-auto rounded-full bg-white/90 px-4 py-1.5 text-sm text-slate-900 shadow dark:bg-slate-900/90 dark:text-slate-100"
+                    >
+                      {nearTree
+                        ? `${treeName(nearTree.poi.id)} (${nearTree.distance.toFixed(1)} m)`
+                        : t("talkingTrees.walkCloser")}
+                    </div>
+                  )}
+                  <StampsPanel
+                    compact={viewMode === VIEW_MODES.OVERVIEW}
+                    trees={trees}
+                    hasStamp={hasStamp}
+                    count={stamps.length}
+                    allFound={allFound}
+                    onSelect={(id) => setActiveTreeId(id)}
+                    onReset={resetStamps}
+                  />
+                </>
+              )}
+
+              {/* Trail stops: Listen/Stop when the visitor is within 3 m of a stop */}
+              {viewMode !== VIEW_MODES.TREES && (
+                <div
+                  data-testid="stop-panel"
+                  className="stop-panel"
+                  style={{
+                    backdropFilter: "blur(18px)",
+                    padding: 12,
+                    borderRadius: 10,
+                    pointerEvents: "auto",
+                  }}
+                >
+                  {!closestPoi3m && (
+                    <div className="stop-panel-text" style={{ fontSize: 14 }}>{t("map.moveCloser")}</div>
+                  )}
+                  {closestPoi3m && (
+                    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                      <div className="stop-panel-text" style={{ fontSize: 14 }}>
+                        <span data-testid="near-stop">{poiText(closestPoi3m.poi, "name")}</span>{" "}
+                        <span className="stop-panel-sub">
+                          ({closestPoi3m.distance.toFixed(1)} m)
+                        </span>
+                      </div>
+                      {closestPoi3m.poi.audioSrc && (
+                        <NarrationButton
+                          key={closestPoi3m.poi.id}
+                          filename={closestPoi3m.poi.audioSrc}
+                        />
+                      )}
+                    </div>
+                  )}
+                  {lastCheckedAt && (
+                    <div className="stop-panel-sub" style={{ marginTop: 4, fontSize: 11 }}>
+                      last check: {lastCheckedAt.toLocaleTimeString()}
+                    </div>
+                  )}
                 </div>
-                {!isPlaying ? (
-                  <button
-                    onClick={handlePlayPoiAudio}
-                    style={{
-                      background: "#335d8c", // accent blue, same as every button
-                      color: "#fff",
-                      padding: "6px 12px",
-                      borderRadius: 6,
-                    }}
-                  >
-                    {t("map.playAudio")}
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleStopAudio}
-                    style={{
-                      background: "#335d8c", // accent blue, same as every button
-                      color: "#fff",
-                      padding: "6px 12px",
-                      borderRadius: 6,
-                    }}
-                  >
-                    {t("map.stopAudio")}
-                  </button>
-                )}
-              </div>
-            )}
-            {lastCheckedAt && (
-              <div style={{ marginTop: 4, fontSize: 11, color: "#6b7280" }}>
-                last check: {lastCheckedAt.toLocaleTimeString()}
-              </div>
-            )}
-          </div>
+              )}
+            </>
+          )}
         </div>
 
-        {/* Legends */}
-        {viewMode === VIEW_MODES.OVERVIEW && (
+        {/* Legends (a button opens them on phones) */}
+        {isMobile && (
+          <button
+            type="button"
+            onClick={() => setLegendOpen((open) => !open)}
+            aria-expanded={legendOpen}
+            data-testid="legend-toggle"
+            style={{ ...overlayButtonStyle, position: "absolute", right: 12, top: 100, zIndex: 21 }}
+          >
+            {legendOpen ? t("map.hideLegend") : t("map.showLegend")}
+          </button>
+        )}
+        {showLegend && viewMode === VIEW_MODES.OVERVIEW && (
           <div
             style={{
               position: "absolute",
               right: 12,
-              top: 100,
+              top: isMobile ? 150 : 100,
               zIndex: 20,
               padding: "12px 16px",
               borderRadius: 12,
@@ -1022,15 +1197,55 @@ export default function Sitemap() {
                 {t(item.label)}
               </div>
             ))}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                marginTop: 4,
+                fontSize: 13,
+                color: legendTheme.textColor,
+              }}
+            >
+              <span
+                style={{
+                  width: 18,
+                  height: 18,
+                  borderRadius: 999,
+                  background: "#ca8a04",
+                  border: "2px dashed #fff",
+                  boxShadow: "0 0 0 1px rgba(0,0,0,0.25)",
+                  display: "inline-block",
+                }}
+              />
+              {t("talkingTrees.legendTitle")}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                marginTop: 6,
+                fontSize: 13,
+                color: legendTheme.textColor,
+              }}
+            >
+              <img
+                src={hikingIcon}
+                alt=""
+                style={{ width: 18, height: 18, borderRadius: 999, background: "#335d8c" }}
+              />
+              {t("map.trailStops")}
+            </div>
           </div>
         )}
 
-        {viewMode === VIEW_MODES.TRAIL && (
+        {showLegend && viewMode === VIEW_MODES.TRAIL && (
           <div
             style={{
               position: "absolute",
               right: 12,
-              top: 100,
+              top: isMobile ? 150 : 100,
               zIndex: 20,
               padding: "12px 16px",
               borderRadius: 12,
@@ -1070,6 +1285,57 @@ export default function Sitemap() {
               />
               {t("map.mainTrail")}
             </div>
+          </div>
+        )}
+
+        {showLegend && viewMode === VIEW_MODES.TREES && (
+          <div
+            style={{
+              position: "absolute",
+              right: 12,
+              top: isMobile ? 150 : 100,
+              zIndex: 20,
+              padding: "12px 16px",
+              borderRadius: 12,
+              minWidth: 160,
+              background: legendTheme.cardBg,
+              border: legendTheme.cardBorder,
+              boxShadow: legendTheme.cardShadow,
+              color: legendTheme.textColor,
+            }}
+          >
+            <div style={{ marginBottom: 8, fontSize: 14, color: legendTheme.headerColor }}>
+              {t("talkingTrees.legendTitle")}
+            </div>
+            {[
+              { label: "talkingTrees.legendNotFound", color: "#ca8a04", border: "dashed" },
+              { label: "talkingTrees.legendFound", color: "#335d8c", border: "solid" },
+            ].map((item) => (
+              <div
+                key={item.label}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  marginBottom: 6,
+                  fontSize: 13,
+                  color: legendTheme.textColor,
+                }}
+              >
+                <span
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 999,
+                    background: item.color,
+                    border: `2px ${item.border} #fff`,
+                    boxShadow: "0 0 0 1px rgba(0,0,0,0.25)",
+                    display: "inline-block",
+                  }}
+                />
+                {t(item.label)}
+              </div>
+            ))}
           </div>
         )}
 

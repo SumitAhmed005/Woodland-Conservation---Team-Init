@@ -4,6 +4,7 @@
  * Author: ADM (Abhishek Darsh Manar) 2025 Fall - Software Engineering (CSCI-3428-1)
  * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Connected all text to translations
  * Modified by: Jazrel Bueno (Team Init) 2026 Fall - Integrated prerecorded narration
+ * Modified by: Sumit Ahmed (Team Init) 2026 Fall - Replaced the broken placeholder-image service with a local photo
  * Description: Natural burial information page displaying benefits, process,
  * and environmental impact with prerecorded audio narration for accessibility.
  * ================================================================================
@@ -131,9 +132,9 @@ export default function NaturalBurial() {
                 alt={card.title}
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  e.target.src =
-                    "https://via.placeholder.com/800x600/16a34a/ffffff?text=" +
-                    encodeURIComponent(card.title);
+                  // Photo couldn't load: use a woodland photo from this site instead
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/images/trees/yellow-birch.jpg";
                 }}
               />
               <div className="absolute bottom-3 right-3 z-20">
