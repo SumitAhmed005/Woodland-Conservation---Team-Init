@@ -2,28 +2,78 @@
 
 **Team Init · CSCI 3428 Software Engineering · Saint Mary's University · Fall 2026**
 
-The website for the French Village Conservation Woodland, 27 acres of protected forest and wetland behind St. Paul's Anglican Church at 71 St. Pauls Lane, French Village, Nova Scotia.
+A bilingual, accessible guide to the **French Village Conservation Woodland**: 27 acres of protected forest and wetland behind St. Paul's Anglican Church, 71 St. Pauls Lane, French Village, St. Margaret's Bay, Nova Scotia.
 
-Visitors can explore the woodland's history and ecology, follow the 1 km trail and meet the Talking Trees on an interactive map with GPS and QR codes, and listen to narration, in **English, French and Mi'kmaq**.
+Visitors can read about the woodland's history, explore its plants and animals, walk the 1 km trail with an interactive map, and meet the **Talking Trees**. Everything can be read or listened to, in **English or French**, with a place ready for **Mi'kmaw** content from the community.
 
 ---
 
-## ✨ Features
+## 🌿 What the website does
 
-| Feature | What it does |
-|---|---|
-| **Three languages** | Switch between English, French and Mi'kmaq from the nav bar. The choice is remembered. Mi'kmaq content is added only as it is provided by the community. Until then, a notice explains this and pages fall back to English. |
-| **Image audio** | Every photo has a play button that reads its description aloud in English or French |
-| **Interactive trail map** | All 8 trail stops, woodland areas, GPS "you are here", and each stop's audio when you're within 3 m of it |
-| **Talking Trees** | Their own map view: 5 trees near the trail. Walk within 10 m (GPS) or scan a tree's QR code and its card pops up with a photo, its story and Play/Stop. Each tree found earns a stamp. The overview shows the trail stops and the trees together |
-| **Ecology guide** | 35 local species (flora, fauna, fungi) with photos and a category filter |
-| **Light and dark modes** | Follow the client's guidelines: black text in light mode, pale yellow in dark, Calibri, no bold, one consistent button colour |
-| **Live weather** | Current conditions at the woodland, from Open-Meteo (no API key) |
-| **Responsive** | Works on phones, tablets, laptops and large monitors |
-| **Secure by default** | Contact form checks and cleans every field, blocks bots and repeat sending; gallery uploads are checked and cleaned; the built site sends a Content Security Policy |
-| **Easy to find** | Page titles in the current language, a page description and preview tags, `sitemap.xml`, `robots.txt` and `llms.txt` for search engines and AI tools |
+### For visitors on the trail
+- **Interactive trail map** with all 8 trail stops. Each stop has its own audio in English and French, and the map can show where you are using your phone's GPS.
+- **Talking Trees:** five trees along the trail (Yellow Birch, Red Maple, Black Spruce, White Pine and an Apple Tree) each tell their own story. Walk within 10 m of a tree, or scan the QR code on its sign, and its card opens.
+- **Stamps game:** listen to a tree's story to collect its stamp. Your stamps are saved on your phone, so you can find all five over several visits.
+- **Three map views:** Overview (stops and trees), Trail (stops only) and Talking Trees (trees and stamps).
+
+### For visitors at home
+- **Ecology guide:** 35 local species, filtered by flora, fauna and fungi.
+- **History** of French Village and the land, plus a page on **natural burial** in the woodland.
+- **Gallery** of woodland photos, and a **contact form** to send a message or share a photo.
+- **Live weather** at the woodland.
+
+### For every visitor
+- **Listen to everything:** narration on every page, and a spoken description for every photo. Only one clip plays at a time.
+- **English ⇄ French:** one click switches all text and audio. Choosing **Mi'kmaw** shows a notice that content is being prepared with the community.
+- **Light and dark mode**, following the client's accessibility guidelines: Calibri, larger text, no bold, no red or green, pale yellow text in dark mode.
+- **Remembers your choices:** language, display mode and stamps are kept after a refresh.
+- **Works on any screen:** phones, tablets, laptops and large monitors.
 
 **Pages:** Home · About · Map · Ecology · Gallery · Natural Burial · Shop · Contact
+
+---
+
+## 🔒 Security
+
+- **Contact form:** every field is checked and cleaned, a hidden field catches bots, and each browser can send one message per minute. Error messages appear in English and French.
+- **Photo uploads:** file type, size and signature are checked, and location data is removed from photos.
+- **Content Security Policy:** the built site only runs its own scripts and only contacts the services it needs (OpenStreetMap, Open-Meteo).
+- **No secrets:** no passwords or API keys are stored in this repo.
+
+---
+
+## 🧪 Testing
+
+Cypress tests cover every main feature:
+
+| Test file | What it checks |
+|---|---|
+| `language.cy.js` | English/French switching, remembered after reload, Mi'kmaw notice |
+| `talking-trees.cy.js` | Map views, tree cards, QR links, GPS arrival (simulated), stamps saved after reload |
+| `contact.cy.js` | Required fields, email format, French errors, bot trap, one-minute cooldown |
+| `display-modes.cy.js` | Light and dark modes |
+| `mobile-layout.cy.js` | Layout on a phone screen |
+| `home.cy.js`, `map.cy.js`, `ecology.cy.js` | Home, map and ecology pages |
+| `cypress/component/` | Single components (Footer, Weather, Homepage, Ecology) |
+
+```bash
+npm run dev            # terminal 1: start the site on http://localhost:5173
+npm run cypress:run    # terminal 2: run every test
+```
+
+> Cypress expects the site on port **5173**. If `npm run dev` says 5174, another copy is already running. Stop it first.
+
+---
+
+## 🚧 Limitations and next steps
+
+| Limitation | Why | How we'd fix it |
+|---|---|---|
+| Phone GPS doesn't work on ugdev | Phones only share location with secure (https) sites, and ugdev is http | Host on an https server and point the QR codes to it |
+| Contact messages aren't delivered | The site has no mail server behind it | Connect the form to an email service |
+| Shared photos aren't stored | There is no storage or database behind the site | Add cloud storage, with volunteers approving each photo |
+| Tree locations are approximate | The trees were placed near the trail stops for the demo | Record each tree's real GPS point with the client |
+| No Mi'kmaw content yet | It must come from the community, never machine translation | Work with Mi'kmaw speakers and add their text and audio |
 
 ---
 
@@ -31,26 +81,28 @@ Visitors can explore the woodland's history and ecology, follow the 1 km trail a
 
 | Name | Role |
 |---|---|
-| Sumit Ahmed | Team Lead (alternating sprints) |
-| Navneet Kaur | Team Lead (alternating sprints) |
-| Hafsa Zubair | Developer |
-| Jazrel Bueno | Developer |
-| Aroll Dean | Developer |
+| Sumit Ahmed | Team Lead · language system, map and Talking Trees, QR codes |
+| Navneet Kaur | Team Lead · photo audio descriptions, narration, security |
+| Hafsa Zubair | Light and dark modes, client design rules |
+| Jazrel Bueno | Page narration, audio player, text |
+| Aroll Dean | Navigation, testing, mobile layout |
+
+The team lead role alternated between Sumit and Navneet each sprint.
 
 ---
 
-## 🛠 Tech Stack
+## 🛠 Tech stack
 
 - **React 18** + **Vite**
 - **Tailwind CSS** (theme and client colour rules in `tailwind.config.js`)
 - **React Router** for pages
 - **Leaflet** / **React Leaflet** for the trail map
-- **Open-Meteo** for weather
+- **Open-Meteo** for weather (no API key needed)
 - **Cypress** for end-to-end and component tests
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Running it locally
 
 You need **Node.js 22** or newer.
 
@@ -61,7 +113,7 @@ npm install
 npm run dev
 ```
 
-Then open **http://localhost:5173**.
+Then open **http://localhost:5173**. To get the latest version later: `git checkout main`, `git pull`, `npm install`, `npm run dev`.
 
 | Command | What it does |
 |---|---|
@@ -71,187 +123,58 @@ Then open **http://localhost:5173**.
 | `npm run cypress:open` | Opens Cypress to run tests one by one |
 | `npm run cypress:run` | Runs every test in the terminal |
 
-> Always run commands from **inside the project folder**, never from your home folder.
-
 ---
 
-## 📁 Project Structure
+## 📁 Project structure
 
 ```
 src/
-├── App.jsx                Page routes (which URL shows which page)
+├── App.jsx                Page routes
 ├── main.jsx               Starting point: wraps the app in the language system
-├── index.css              Global styles
-│
-├── locales/               🌐 Languages
-│   ├── LanguageContext.jsx    Current language + the t("key") function
-│   ├── en.json                All English text
-│   ├── fr.json                All French text
-│   └── mic.json               Mi'kmaq text (filled in as content is provided)
-│
-├── appearance/            🌗 Light and dark modes
-│   ├── useDarkMode.js         Mode switch, remembered between visits
-│   ├── theme.css              Text colours and rules from the client guidelines
-│   ├── GlassPanels.jsx        Frosted-glass panels around each page
-│   └── backgrounds/           Light and dark background images
-│
-├── layout/                🧭 On every page
-│   ├── Navigation.jsx         Nav bar, "More" menu, language and mode switches
-│   ├── MicNotice.jsx          "Mi'kmaq coming soon" notice
-│   └── Footer.jsx
-│
-├── talkingTrees/          🌳 Talking Trees
-│   ├── TreeCard.jsx           Pop-up card: photo, story, Play/Stop
-│   ├── StampsPanel.jsx        The stamps game
-│   └── useTreeStamps.js       Saves which trees were found
-│
-├── pages/                 📄 One file per page
-│   ├── Homepage.jsx           /
-│   ├── About.jsx              /about
-│   ├── Sitemap.jsx            /sitemap (map + Talking Trees)
-│   ├── Ecology.jsx            /ecology
-│   ├── Gallery.jsx            /gallery
-│   ├── NaturalBurial.jsx      /natural-burial
-│   ├── Shop.jsx               /shop
-│   └── Contact.jsx            /contact
-│
-├── components/
-│   └── ImageAudioButton.jsx   Play button on each photo
-├── widgets/
-│   └── WeatherWidget.jsx
-├── utils/
-│   ├── imageAudioPlayer.js    Plays photo audio, one clip at a time
-│   └── geo.js                 GPS distance helpers for the map
-├── data/
-│   ├── ecologydata.json       Species list
-│   ├── imageAudio.json        Which audio file goes with which photo
-│   ├── map.json               Trail stops, areas, GPS settings
-│   └── talkingTrees.json      Talking Trees: positions, photos, audio files
-└── assets/                🖼 Images used in pages
+├── locales/               🌐 en.json, fr.json, mic.json + LanguageContext (the t("key") function)
+├── appearance/            🌗 Light and dark modes, client colour rules, backgrounds
+├── layout/                🧭 Navigation, Footer, Mi'kmaw notice, page titles
+├── pages/                 📄 One file per page (Sitemap.jsx = the map + Talking Trees)
+├── talkingTrees/          🌳 Tree card, stamps panel, saved stamps
+├── components/            🔊 NarrationButton (page/stop/tree audio), ImageAudioButton (photo audio)
+├── widgets/               ⛅ WeatherWidget
+├── utils/                 audioController (one clip at a time), contactValidation, geo (GPS distances)
+└── data/                  map.json, talkingTrees.json, ecologydata.json, imageAudio.json
 
 public/
-├── audio/images/en|fr/    🔊 Photo audio (one MP3 per photo, per language)
+├── audio/en|fr/           🔊 Page narration, stops/, trees/ and images/ (same file names in each language)
+├── qr/                    🔳 Talking Trees QR codes + printable sheet (index.html)
+├── llms.txt, sitemap.xml, robots.txt
 └── images/
-
-scripts/
-└── makeImageAudio.mjs     Generates the photo audio files
-
-narration/
-└── script-template.md     How narration recordings are written and recorded
 
 cypress/
 ├── e2e/                   🧪 Full-page tests
-└── component/             🧪 Tests for single components
+└── component/             🧪 Single-component tests
 ```
 
----
-
-## 🔎 Quick Find
+### Quick find
 
 | I want to change… | Go to |
 |---|---|
 | Any text on the site | `src/locales/en.json` and `fr.json` |
 | A page's layout | `src/pages/<PageName>.jsx` |
-| Nav bar links or the "More" menu | `src/layout/Navigation.jsx` |
-| Colours, fonts, light/dark mode | `src/appearance/` and `tailwind.config.js` |
-| Trail stops on the map | `src/data/map.json` (+ names in `map.pois` in the language files) |
-| Talking Trees | `src/data/talkingTrees.json` (+ names and stories in `talkingTrees.trees` in the language files, audio in `public/audio/<language>/trees/`) |
-| Talking Trees QR codes | `node scripts/makeTreeQrCodes.mjs` → printable sheet at `/qr/index.html` |
-| Species on the Ecology page | `src/data/ecologydata.json` (+ French names in `ecology.species`) |
-| Photo audio | `src/data/imageAudio.json` and `public/audio/images/<language>/` |
-| Add a new page | New file in `src/pages/`, then add a route in `src/App.jsx` and a link in `Navigation.jsx` |
+| Nav bar links | `src/layout/Navigation.jsx` |
+| Colours, fonts, modes | `src/appearance/` and `tailwind.config.js` |
+| Trail stops | `src/data/map.json` (+ names under `map.pois` in the language files) |
+| Talking Trees | `src/data/talkingTrees.json` (+ stories under `talkingTrees.trees`, audio in `public/audio/<lang>/trees/`) |
+| QR codes | `SITE_URL=<site address> node scripts/makeTreeQrCodes.mjs` |
+| Species | `src/data/ecologydata.json` |
+| Photo audio | `src/data/imageAudio.json` and `public/audio/images/<lang>/` |
 
----
+### Adding text
 
-## 🌐 Adding or Changing Text
-
-All text lives in the language files. Never type text straight into a page.
-
-**1. Add the English and French** under the same key in both files:
-
-```json
-// en.json
-"shop": { "title": "Shop" }
-
-// fr.json
-"shop": { "title": "Boutique" }
-```
-
-**2. Use it in the page:**
-
-```jsx
-import { useLanguage } from "../locales/LanguageContext";
-
-const { t } = useLanguage();
-<h1>{t("shop.title")}</h1>
-```
-
-**Rules:**
-- Every key in `en.json` must also exist in `fr.json`.
-- If a key is missing in French or Mi'kmaq, the English text is shown instead, so the page never breaks.
-- **Mi'kmaq content is never machine-translated.** It comes from the community through the client, and only approved content goes into `mic.json`.
-- If you see a key like `home.title` on screen instead of text, that key is missing or misspelled in `en.json`.
-
----
-
-## 🔊 Audio
-
-**Photo audio** (done)
-- Each photo has a play button (`ImageAudioButton`) that reads its description.
-- Files live in `public/audio/images/en/` and `public/audio/images/fr/`, with the **same filename** in both.
-- `src/data/imageAudio.json` links each photo to its file. The French file is picked automatically when French is selected.
-- To regenerate files, see `scripts/makeImageAudio.mjs`.
-
-**Trail stop audio**
-- One recording per stop, per language: `public/audio/en/stops/` and `public/audio/fr/stops/` (same file names; the list is in the README in each folder).
-- Plays from each stop's map popup at any time, and from the panel at the bottom of the map when you're within 3 m.
-
-**Talking Trees audio**
-- One recording per tree, per language: `public/audio/en/trees/` and `public/audio/fr/trees/` (file names are listed in the README inside each folder).
-- Until a file is added, the tree card's Listen button says the recording is unavailable.
-
-**Page narration** (in progress)
-- Recorded narration for each page will go in `public/audio/en/` and `public/audio/fr/`.
-- Follow `narration/script-template.md` for voice, pace and pauses.
-
----
-
-## 🎨 Client Design Rules
-
-From the client's Woodland Guidelines, built into the theme:
-- **Font:** Calibri (Carlito as a free look-alike), single spaced, larger sizes
-- **Never bold**
-- **Light mode:** black text. **Dark mode:** pale yellow text.
-- **No red, green or neon.** All buttons use one calm blue.
-
-The theme already maps older green and red classes to the blue. For new code, use `accent-*` classes (for example `bg-accent-600`).
-
----
-
-## 🔒 Security
-
-- **Contact form** (`src/utils/contactValidation.js`): required fields, length limits, valid email, letters-only names, invisible characters and `<` `>` removed, a hidden field that catches bots, and one message per minute per browser.
-- **Gallery uploads**: image type, size and file signature checked, photo location data removed, upload limit.
-- **Content Security Policy** (`vite.config.js`): the built site only runs its own scripts and only contacts Open-Meteo, OpenStreetMap tiles and the few photo hosts it uses.
-- No keys or passwords are stored in this repo.
-
----
-
-## 🧪 Testing
-
-```bash
-npm run dev            # in one terminal
-npm run cypress:open   # in another
-```
-
-- Full-page tests go in `cypress/e2e/`, single-component tests in `cypress/component/`.
-- Name files after what they test, for example `language.cy.js` or `display-modes.cy.js`.
+All text lives in the language files, never typed straight into a page. Add the same key to `en.json` and `fr.json`, then use `t("section.key")` in the page. A missing French or Mi'kmaw key falls back to English, so a page never breaks. **Mi'kmaw text is never machine-translated:** only content approved by the community goes into `mic.json`.
 
 ---
 
 ## 🖥 Deploying to ugdev
 
-The site runs on `ugdev.cs-smu.ca`, port **5727**: http://ugdev.cs-smu.ca:5727
+The site is set up to run on `ugdev.cs-smu.ca`, port **5727**: http://ugdev.cs-smu.ca:5727
 
 **First time** (logged in to the team account):
 
@@ -265,7 +188,7 @@ nohup npx vite preview --host --port 5727 --strictPort > ~/woodland.log 2>&1 &
 echo $! > ~/woodland.pid
 ```
 
-**Updating after new changes on main:**
+**Updating after changes on main:**
 
 ```bash
 cd ~/woodland
@@ -281,19 +204,17 @@ Server login details are shared privately within the team and are **never commit
 
 ---
 
-## 🤝 Team Workflow
+## 🤝 Team workflow
 
-- **Pull before you start:** `git checkout main` then `git pull`
-- **Work on a branch:** `git checkout -b your-name/feature`
-- **Open a pull request** into `main`, and have a teammate review it before merging
-- **Clear commit messages:** `git commit -m "Add language toggle to nav bar"`
-- **Never commit** `.env` files, API keys, passwords or `node_modules`
-- **Jira:** Task type only, one person per task, no subtasks. The last line of the description shows who did it and how long, for example `Sumit: 2 hours`.
+- Pull before you start: `git checkout main`, then `git pull`
+- Work on a branch, open a pull request into `main`, and have a teammate review it before merging
+- Never commit `.env` files, API keys, passwords or `node_modules`
+- Tasks are tracked in Jira, one person per task
 
 ---
 
 ## 🙏 Credits
 
-- Built on the original code base by **Group 26G** (AAADM-conservation), CSCI 3428 Fall 2025, and extended by Team Init.
+- Built on the original code base by **Group 26G**, CSCI 3428 Fall 2025, and extended by Team Init.
 - Species information from *Natural History of the French Village Conservation Woodland* (Patriquin et al., 2021).
 - Map data © OpenStreetMap contributors · Weather data by Open-Meteo.
