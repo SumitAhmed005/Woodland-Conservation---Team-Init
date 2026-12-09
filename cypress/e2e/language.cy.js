@@ -7,7 +7,7 @@
  * ================================================================================
  */
 
-describe("Language switching", () => {
+describe("Language switching", { scrollBehavior: "center" }, () => {
   beforeEach(() => {
     cy.viewport(1280, 800);
     cy.clearLocalStorage();

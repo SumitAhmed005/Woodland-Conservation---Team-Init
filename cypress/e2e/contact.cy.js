@@ -14,7 +14,7 @@ const fillValidForm = () => {
   cy.get("#message").type("Is the trail open in winter?");
 };
 
-describe("Contact form", () => {
+describe("Contact form", { scrollBehavior: "center" }, () => {
   beforeEach(() => {
     cy.viewport(1280, 800);
     cy.clearLocalStorage();

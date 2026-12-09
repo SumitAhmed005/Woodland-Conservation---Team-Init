@@ -28,7 +28,7 @@ const fakeGps = (win, lat, lng) => {
 const treeMarkers = () => cy.get(".leaflet-marker-icon.talking-tree-icon");
 const stopMarkers = () => cy.get(".leaflet-marker-icon.custom-div-icon:not(.talking-tree-icon)");
 
-describe("Map views", () => {
+describe("Map views", { scrollBehavior: "center" }, () => {
   beforeEach(() => {
     cy.viewport(1280, 800);
     cy.clearLocalStorage();
@@ -66,7 +66,7 @@ describe("Map views", () => {
   });
 });
 
-describe("Talking Trees stamps", () => {
+describe("Talking Trees stamps", { scrollBehavior: "center" }, () => {
   beforeEach(() => {
     cy.viewport(1280, 800);
     cy.clearLocalStorage();
