@@ -46,4 +46,6 @@ const securityHeaders = () => ({
 export default defineConfig({
   // React plugin enables JSX transformation and HMR (Hot Module Replacement)
   plugins: [react(), securityHeaders()],
+  // Lets the course server (ugdev) serve the built site
+  preview: { allowedHosts: ['ugdev.cs-smu.ca'] },
 })
