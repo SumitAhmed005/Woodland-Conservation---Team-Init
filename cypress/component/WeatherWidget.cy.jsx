@@ -52,9 +52,14 @@ describe('WeatherWidget component', () => {
   });
 
   it('displays error message when API call fails', () => {
-    // Simulate the weather service being unreachable
-    cy.intercept(API, { forceNetworkError: true }).as('weatherRequest');
+    // Simulate the weather service being unreachable: every request fails,
+    // and nothing is saved from an earlier visit
+    cy.window().then((win) => {
+      win.localStorage.removeItem('weather_cache');
+      cy.stub(win, 'fetch').rejects(new TypeError('Failed to fetch')).as('fetch');
+    });
     mountWidget();
+    cy.get('@fetch').should('have.been.called');
     cy.contains('Weather unavailable', { timeout: 10000 }).should('exist');
   });
 
