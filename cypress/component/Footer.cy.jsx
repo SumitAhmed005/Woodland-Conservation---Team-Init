@@ -1,13 +1,17 @@
+// Updated by Team Init (Fall 2026): wrapped in LanguageProvider, which every page now needs.
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import Footer from '../../src/layout/Footer';
+import { LanguageProvider } from '../../src/locales/LanguageContext';
 
 describe('Footer component', () => {
   it('renders sections, links, address and social icons', () => {
     cy.mount(
-      <MemoryRouter>
-        <Footer />
-      </MemoryRouter>
+      <LanguageProvider>
+        <MemoryRouter>
+          <Footer />
+        </MemoryRouter>
+      </LanguageProvider>
     );
 
     // section headings
