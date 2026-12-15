@@ -1,6 +1,7 @@
 /**
  * File: display-modes.cy.js
  * Author: Hafsa Zubair (Team Init) Fall 2026
+ * STPP: ID 111, ID 112, ID 113, ID 114 (validation tests)
  * Description: Tests the light and dark display modes against the client's
  * Woodland Guidelines: black text in light mode, pale yellow text in dark
  * mode, no bold text, one consistent button colour, and the site remembering
