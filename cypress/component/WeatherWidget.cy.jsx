@@ -52,11 +52,10 @@ describe('WeatherWidget component', () => {
   });
 
   it('displays error message when API call fails', () => {
-    cy.intercept(API, { statusCode: 503, body: '' }).as('weatherRequest');
+    // Simulate the weather service being unreachable
+    cy.intercept(API, { forceNetworkError: true }).as('weatherRequest');
     mountWidget();
-    cy.wait('@weatherRequest');
-    // The Open-Meteo library retries a failed request a few times before giving up
-    cy.contains('Weather unavailable', { timeout: 30000 }).should('exist');
+    cy.contains('Weather unavailable', { timeout: 10000 }).should('exist');
   });
 
   it('displays different weather conditions correctly', () => {
